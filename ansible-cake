@@ -19,30 +19,37 @@
 original_command="$0 $@"
 original_args="$@"
 
-# enforce running in tmux
+
+
+## VARIABLES
+# username for changelog
+cake_username="blunix.p.thurner"
+# cake prompt color scheme
+cake_prompt="$(echo -e '\e[92mc\e[93ma\e[91mk\e[94me\e[0m')" # for dark theme
+# cake_prompt="$(echo -e '\e[32mc\e[33ma\e[31mk\e[34me\e[0m')" # for light theme
+# cake_prompt="$(echo cake)" # no colors
+# where to find the virtualenv
+virtualenv_source_path="/home/ansible/.virtualenvs/playbook/bin/activate"
+# no need to modify the following in most cases
+cake_script_path=/usr/local/src/ansible-cake
+current_date=$(date --universal "+%Y-%m-%d")
+current_time=$(date --universal "+%H-%M-%S")
+playbook_dir=/home/ansible/playbook
+changelog_dir=${playbook_dir}/changelog/${current_date}
+# source virtualenv variables
+source $virtualenv_source_path
+
+
+## ENFORCE TMUX
 if ! tmux has-session -t ansible-cake 2>/dev/null; then
     tmux new-session -d -s ansible-cake
     tmux select-layout -t ansible-cake.0 even-vertical
     tmux set -t ansible-cake.0 -g mouse on
-    tmux send-keys -t ansible-cake.0 "$original_command" ENTER
+    tmux set -t ansible-cake.0 -g status off
+    tmux send-keys -t ansible-cake.0 "source /home/ansible/.virtualenvs/playbook/bin/activate 1>/dev/null; cd $playbook_dir; source .env; $original_command" ENTER
     tmux attach-session -t ansible-cake
     exit
 fi
-
-
-
-## VARIABLES
-cake_username="blunix.p.thurner"
-cake_script_path=/usr/local/src/ansible-cake
-current_date=$(date --universal "+%Y-%m-%d")
-current_time=$(date --universal "+%H-%M-%S")
-changelog_dir=$cake_script_path/changelog/$current_date
-changelog_file=$changelog_dir/${current_time}-${cake_username}.log
-cake_prompt="$(echo -e '\e[92mc\e[93ma\e[91mk\e[94me\e[0m')" # for dark theme
-# cake_prompt="$(echo -e '\e[32mc\e[33ma\e[31mk\e[34me\e[0m')" # for light theme
-# cake_prompt="$(echo cake)" # no colors
-virtualenv_source_path="/root/.virtualenvs/playbook/bin/activate"
-source $virtualenv_source_path
 
 
 ## SOURCE CONFIG FILES
@@ -132,6 +139,9 @@ set -- "${POSITIONAL[@]}"
 # print help
 if ! test -z "$HELP"; then
     usage; exit 0
+# print usage for no arguments
+elif test -z "$original_args"; then
+    usage; exit 1
 # check if arguments are complete
 elif test -z "$FUNCTION_RAW" && test -z "$SEARCH" && test -z "$LIST"; then
     echo "$cake_prompt ERROR Missing -f or -s or -l argument, aborting!"
@@ -142,12 +152,14 @@ fi
 FUNCTION="$(sed 's/[ -.]/_/g' <<< ${FUNCTION_RAW})"
 
 # check inventory
-if ! [[ -z "$INVENTORY_RAW" ]]; then
-    if ! [[ -f "inventory/$INVENTORY_RAW.yml" ]]; then
-        echo "$cake_prompt ERROR Given inventory file \"inventory/$INVENTORY_RAW.yml\" does not exist, aborting!"
+if [[ -z "$INVENTORY_RAW" ]]; then
+    INVENTORY="-i inventory/hosts -i inventory/dynamic/password-store/inventory.py -i inventory/vpn"
+else
+    if ! [[ -f "inventory/$INVENTORY_RAW" ]]; then
+        echo "$cake_prompt ERROR Given inventory file \"inventory/$INVENTORY_RAW\" does not exist, aborting!"
         exit 1
     else
-        INVENTORY="-i inventory/$INVENTORY_RAW.yml"
+        INVENTORY="-i inventory/hosts -i inventory/dynamic/password-store/inventory.py -i inventory/$INVENTORY_RAW"
     fi
 fi
 
@@ -173,7 +185,7 @@ elif ! test -z "$LIST"; then
     exit 0
 # check if function is implemented
 elif ! declare -F "$FUNCTION" &>/dev/null; then
-    echo "$cake_prompt ERROR Given function \"$FUNCTION\" not found, aborting!"
+    echo "$cake_prompt ERROR Given function \"$FUNCTION\" not found, searching for similar functions (use -s \"function\" to search)"
     search_function "$FUNCTION"
     exit 1
 # run function

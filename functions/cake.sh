@@ -3,30 +3,45 @@ usage() {
     echo "
 $cake_prompt is a script for executing collections of BASH functions containing ansible-playbook commands
 
-$0 [-h|--help]
-$0 [-l|--list-functions]
-$0 [-s|--search] 'function search keyword'
-$0 [-i|--inventory inventory_filename] [-l|--limit group_or_hosts] [-t|--tags list_of_tags] [-nc|--no-check] -f|--function function_name [-v|--verbose]
 
-Examples:
+# Available arguments
 
-    List all available functions
-    $ $0 -l
+cake [-h|--help]                      Print this help page
 
-    Search for a specific function
-    $ $0 -s 'utils'
+cake [-lf|--list-functions]           List all cake functions
+cake [-s|--search string]             Search all cake functions names for the given string
+cake [-f|--function function_name]    Execute a given cake function
 
-    Run a function
-    $ $0 -f 'debug ping'
+cake [-i|--inventory inventory_name]  Use the specified inventory (normally pub or vpn, default: vpn)
+cake [-l|--limit target,target]       Limit ansible commands to a specific host, group or list hosts and groups
+cake [-t|--tags tag,tag]              Limit ansible roles to only execute tasks matching the given tags
 
-    Run a function with the inventory \"inventory/public.yml\"
-    $ $0 -i public -f 'provisioning accept ssh'
+cake [-nc|--no-check]                 Disable ansible check mode (always on by default)
 
-    Run a function and use limit, tags and verbose
-    $ $0 --limit cus_www_prod_web --tags config -v -f www prod web apache
+cake [-v|--verbose]                   Verbose output
+cake [-vv|--very-verbose]             Very verbose output
+cake [-d|--debug]                     Debug output
 
-    Run a function with --check disabled, where the console output is tee'd to a changelog file
-    $ $0 -f 'utils prod' -nc
+
+# Usage examples
+
+List all available functions
+$ cake -lf
+
+Search for a specific function
+$ cake -s nginx
+
+Run the function \"debug_ping\"
+$ cake -f 'debug ping'
+
+Run the function \"provisioning_accept_ssh\" with the inventory \"inventory/pub.yml\"
+$ cake -i pub -f 'provisioning accept ssh'
+
+Run a function and use limit, tags and verbose
+$ cake --limit cus_www_prod_web --tags apt,config -v -f 'www prod web apache'
+
+Run a function with --check disabled, where the console output is tee'd to a changelog file
+$ cake -f 'utils prod' -nc
 "
 }
 
@@ -36,8 +51,8 @@ Examples:
 list_functions() {
     echo "$cake_prompt Listing functions in \"$cake_script_path/functions/ansible.sh\":"
     cat $cake_script_path/functions/ansible.sh | grep '()' | grep -v cat | grep -v 'run()' | grep -v 'tmux()' | awk '{print $1}' | sed 's/()//g'
-    echo -e "\n$cake_prompt Listing functions in \"$cake_script_path/cake.conf.sh\":"
-    cat $cake_script_path/cake.conf.sh | grep '()' | grep -v cat | grep -v 'run()' | grep -v 'tmux()' | awk '{print $1}' | sed 's/()//g'
+    echo -e "\n$cake_prompt Listing functions in \"$playbook_dir/cake.conf.sh\":"
+    cat $playbook_dir/cake.conf.sh | grep '()' | grep -v cat | grep -v 'run()' | grep -v 'tmux()' | awk '{print $1}' | sed 's/()//g'
 }
 
 # keyword search for a function
@@ -50,30 +65,47 @@ search_function() {
 
 
 # run a function
+clear_color=$'\e[0m';
+green_color=$'\e[92m'
+red_color=$'\e[91m'
+blue_color=$'\e[94m'
 execute() {
-    if [[ "$CHECK" == "" ]]; then
-        mkdir -p $changelog_dir
-        echo "$cake_prompt saving output to changelog file \"$changelog_file"\"r
-        exec &> >(tee -a "$changelog_file")
-    fi
     ask_run_function="False"
     repeat_function="False"
-    # print function content to screen
-    declare -fp $FUNCTION
     while true; do
-        [[ "$repeat_function" != "r" ]] && read -n 1 -p "$cake_prompt EXEC $FUNCTION $CHECK $LIMIT $TAGS $VERBOSE | [ENTER]run [anykey]end: " ask_run_function; echo
+        # check how to run
+        if [[ "$repeat_function" != "r" ]]; then
+            echo "$cake_prompt ${blue_color}FUNCTION${clear_color} $FUNCTION $INVENTORY $CHECK $LIMIT $TAGS $VERBOSE"
+            # print function content to screen
+            declare -fp $FUNCTION
+            read -n 1 -p "$cake_prompt ${blue_color}EXEC${clear_color} $FUNCTION $INVENTORY $CHECK $LIMIT $TAGS $VERBOSE | [ENTER]run [anykey]end: " ask_run_function
+        fi
+        # evaluate user input
         if [[ "$ask_run_function" != "" ]]; then
+            echo
             break
         elif [[ "$ask_run_function" == "" ]]; then
-            $FUNCTION $CHECK $LIMIT $TAGS $VERBOSE
+            # log output if check is disabled
+            if [[ "$CHECK" == "" ]]; then
+                changelog_file=${changelog_dir}/${current_time}_${cake_username}_${FUNCTION}.log
+                echo "$cake_prompt ${green_color}INFO${clear_color} saving output to changelog file: $changelog_file"
+                mkdir -p $changelog_dir
+                exec &> >(tee -a "$changelog_file")
+            fi
+            # run the function
+            export ANSIBLE_FORCE_COLOR=1
+            export PY_COLORS=1
+            echo
+            $FUNCTION # $INVENTORY $CHECK $LIMIT $TAGS $VERBOSE
+            # evaluate function results
             function_exit_code=$?
             if [[ "$function_exit_code" == "0" ]]; then
-                result_color=$'\e[92m'
+                result_color=$green_color
             else
-                result_color=$'\e[91m'
+                result_color=$red_color
             fi
-            clear_color=$'\e[0m';
-            echo; read -n 1 -p "$cake_prompt ${result_color}EXIT $function_exit_code${clear_color} | $FUNCTION $CHECK $LIMIT $TAGS $VERBOSE | [r]run again [anykey]proceed: " repeat_function; echo
+            # ask how to proceed
+            echo; read -n 1 -p "$cake_prompt ${result_color}EXIT $function_exit_code${clear_color} $FUNCTION $INVENTORY $CHECK $LIMIT $TAGS $VERBOSE | [r]run again [anykey]proceed: " repeat_function; echo
             [[ "$repeat_function" != "r" ]] && break
         fi
     done
@@ -87,7 +119,7 @@ execute() {
 run() {
     run_function=$1
     run_args=$(echo $original_args | sed "s/-f $FUNCTION_RAW/-f $run_function/g")
-    echo $0 $run_args
+    #echo $0 $run_args
     /bin/bash -c "$0 $run_args"
 }
 
@@ -95,7 +127,8 @@ run() {
 run_tmux() {
     run_function=$1
     tmux_args=$(echo $original_args | sed "s/-f $FUNCTION_RAW/-f $run_function/g")
-    echo $0 $tmux_args
+    #echo $0 $tmux_args
+    tmux select-layout -t ansible-cake.0 even-vertical
     tmux split-window "$0 $tmux_args"
 }
 
