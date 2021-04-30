@@ -3,10 +3,6 @@
 # ansible-cake script
 #
 # Used to execute ansible commands in a Docker container in a tmux.
-#
-# TODO
-# - install env in docker upon --install
-# - pass support
 
 
 ## INIT
@@ -31,7 +27,7 @@ cake_prompt="$(echo -e '\e[92mc\e[93ma\e[91mk\e[94me\e[0m')" # for dark theme
 # where to find the virtualenv
 virtualenv_source_path="/home/ansible/.virtualenvs/playbook/bin/activate"
 # no need to modify the following in most cases
-cake_script_path=/usr/local/src/ansible-cake
+cake_script_path=/home/ansible/playbook/ansible-cake
 current_date=$(date --universal "+%Y-%m-%d")
 current_time=$(date --universal "+%H-%M-%S")
 playbook_dir=/home/ansible/playbook

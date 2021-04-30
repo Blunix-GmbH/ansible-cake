@@ -4,7 +4,7 @@ inventory_pass_reencrypt() {
         echo "$cake_prompt ERROR pass is not installed, aborting!"
         exit 1
     fi
-    test -d pass/password-store/.gpg-id && mv -v pass/password-store/.gpg-id pass/password-store/.gpg-id.bak
+    test -d .pass/password-store/.gpg-id && mv -v .pass/password-store/.gpg-id .pass/password-store/.gpg-id.bak
     # Import all employees keys
     for gpg_key in `ls pass/gpg-keys/`; do
         echo "$cake_prompt Importing gpg public key: $gpg_key"
@@ -15,11 +15,42 @@ inventory_pass_reencrypt() {
             sleep 2
             gpg2 --edit-key $gpg_key_name trust
         fi
-        grep $gpg_key_name pass/password-store/.gpg-id >/dev/null 2>&1 || echo $gpg_key_name >> pass/password-store/.gpg-id
+        grep $gpg_key_name .pass/password-store/.gpg-id >/dev/null 2>&1 || echo $gpg_key_name >> .pass/password-store/.gpg-id
         echo
     done
     # Reencrypt the passwords when required
-    pass init --path=. $(cat pass/password-store/.gpg-id)
+    pass init --path=. $(cat .pass/password-store/.gpg-id)
+}
+
+
+## HELPERS
+ssh() {
+    echo $@
+    exit 1
+    host=$1
+    con=$2
+    user=$3
+    # Check if host exists
+    if ! grep $host inventory/hosts >/dev/null 2>&1; then
+        echo "ERROR: host not defined in inventory/hosts"
+    fi
+    # Check connection option
+    if [[ "$con" == "vpn" ]]; then
+        word=nic_wg_mesh_ip
+    elif [[ "$con" == "pub" ]]; then
+        word=nic_pub_ip
+    else
+        echo "ERROR: unknown connection option. possible connection options: vpn, pub"
+        exit 1
+    fi
+    # Check if user is defined
+    if [ -z "$user" ]; then
+        user=root
+    fi
+    # Find IP
+    ip=$(grep $host inventory/hosts | grep $word | tr ' ' '\n' | grep $word | cut -d '=' -f 2)
+    # Connect
+    echo ssh ${user}@${ip}
 }
 
 
@@ -67,7 +98,7 @@ baseline_ntp() {            ansible-playbook plays/baseline/ntp.yml $CAKE_ARGS; 
 baseline_atop() {           ansible-playbook plays/baseline/atop.yml $CAKE_ARGS; }
 baseline_tinc() {           ansible-playbook plays/baseline/tinc/main.yml $CAKE_ARGS; }
 baseline_fail2ban() {       ansible-playbook plays/baseline/fail2ban.yml $CAKE_ARGS; }
-baseline_shorewall() {      ansible-playbook plays/baseline/shorewall/main.yml $CAKE_ARGS; }
+baseline_shorewall() {      ansible-playbook plays/baseline/shorewall.yml $CAKE_ARGS; }
 baseline_letsencrypt() {    ansible-playbook plays/baseline/letsencrypt.yml $CAKE_ARGS; }
 
 # Run complete baseline
