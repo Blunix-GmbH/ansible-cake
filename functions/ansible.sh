@@ -23,37 +23,6 @@ inventory_pass_reencrypt() {
 }
 
 
-## HELPERS
-ssh() {
-    echo $@
-    exit 1
-    host=$1
-    con=$2
-    user=$3
-    # Check if host exists
-    if ! grep $host inventory/hosts >/dev/null 2>&1; then
-        echo "ERROR: host not defined in inventory/hosts"
-    fi
-    # Check connection option
-    if [[ "$con" == "vpn" ]]; then
-        word=nic_wg_mesh_ip
-    elif [[ "$con" == "pub" ]]; then
-        word=nic_pub_ip
-    else
-        echo "ERROR: unknown connection option. possible connection options: vpn, pub"
-        exit 1
-    fi
-    # Check if user is defined
-    if [ -z "$user" ]; then
-        user=root
-    fi
-    # Find IP
-    ip=$(grep $host inventory/hosts | grep $word | tr ' ' '\n' | grep $word | cut -d '=' -f 2)
-    # Connect
-    echo ssh ${user}@${ip}
-}
-
-
 
 ## PROVISIONING
 provisioning_accept_ssh() {             ansible-playbook plays/provisioning/accept-new-hosts.yml $CAKE_ARGS -e 'host_key_checking=False' -vv; }

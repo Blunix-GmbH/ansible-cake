@@ -18,20 +18,22 @@ original_args="$@"
 
 
 ## VARIABLES
+# Source personal vairables
+source .env.user
 # username for changelog
-cake_username="blunix.p.thurner"
+cake_username=${cake_username:-anonymous.user}
 # cake prompt color scheme
 cake_prompt="$(echo -e '\e[92mc\e[93ma\e[91mk\e[94me\e[0m')" # for dark theme
 # cake_prompt="$(echo -e '\e[32mc\e[33ma\e[31mk\e[34me\e[0m')" # for light theme
 # cake_prompt="$(echo cake)" # no colors
-# where to find the virtualenv
-virtualenv_source_path="/home/ansible/.virtualenvs/playbook/bin/activate"
 # no need to modify the following in most cases
 cake_script_path=/home/ansible/playbook/ansible-cake
 current_date=$(date --universal "+%Y-%m-%d")
 current_time=$(date --universal "+%H-%M-%S")
 playbook_dir=/home/ansible/playbook
 changelog_dir=${playbook_dir}/changelog/${current_date}
+# where to find the virtualenv
+virtualenv_source_path="/home/ansible/.virtualenvs/playbook/bin/activate"
 # source virtualenv variables
 source $virtualenv_source_path
 
@@ -119,6 +121,10 @@ while [[ $# -gt 0 ]]; do
         -h|--help)
             HELP="True"
             shift
+            ;;
+        ssh)
+            cake_ssh $original_args
+            exit $?
             ;;
         *)
             POSITIONAL+=("$1")

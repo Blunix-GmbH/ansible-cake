@@ -141,3 +141,34 @@ wait_tmux() {
     done
     echo "$cake_prompt All other tmux panes have closed, proceeding"
 }
+
+
+
+# Helper functions
+cake_ssh() {
+    ssh_host=$2
+    ssh_connection_keyword=$3
+    ssh_user=$4
+    # Check if host exists
+    if ! grep $ssh_host inventory/hosts >/dev/null 2>&1; then
+        echo "$cake_prompt ERROR: host \"$ssh_host\" is not defined in inventory/hosts, aborting!"
+    fi
+    # Check connection option
+    if [[ "$ssh_connection_keyword" == "vpn" ]]; then
+        ssh_connection_name=nic_wg_mesh_ip
+    elif [[ "$ssh_connection_keyword" == "pub" ]]; then
+        ssh_connection_name=nic_pub_ip
+    else
+        echo "$cake_prompt ERROR: unknown connection option: \"ssh_connection_keyword\". Possible connection options: vpn, pub"
+        return 1
+    fi
+    # Check if user is defined
+    if [ -z "$ssh_user" ]; then
+        ssh_user=root
+    fi
+    # Find IP
+    ssh_ip=$(grep $ssh_host inventory/hosts | grep $ssh_connection_name | tr ' ' '\n' | grep $ssh_connection_name | cut -d '=' -f 2)
+    # Connect
+    echo "$cake_prompt Executing: ssh ${ssh_user}@${ssh_ip}"
+    ssh ${ssh_user}@${ssh_ip}
+}
