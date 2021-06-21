@@ -30,13 +30,14 @@ provisioning_python() {                 ansible-playbook plays/provisioning/pyth
 provisioning_cloud_provider_hetzner() { ansible-playbook plays/provisioning/cloud-provider/hetzner.yml $CAKE_ARGS; }
 provisioning_cloud_provider_ionos() {   ansible-playbook plays/provisioning/cloud-provider/ionos.yml $CAKE_ARGS; }
 provisioning_cloud_provider_sys11() {   ansible-playbook plays/provisioning/cloud-provider/sys11.yml $CAKE_ARGS; }
+provisioning_upgrade_to_deb_11() {      ansible-playbook plays/provisioning/cloud-provider/upgrade-debian-10-to-11.yml $CAKE_ARGS; }
 provisioning_apt() {                    ansible-playbook plays/provisioning/apt.yml $CAKE_ARGS; }
 provisioning_partition() {              ansible-playbook plays/provisioning/partition.yml $CAKE_ARGS; }
 provisioning_hostname() {               ansible-playbook plays/provisioning/hostname.yml $CAKE_ARGS; }
 provisioning_locales() {                ansible-playbook plays/provisioning/locales.yml $CAKE_ARGS; }
 provisioning_gather_facts() {
-    rm -rv ~/.ansible/tmp/${company_short}/fact-cache.json/*
-    mkdir -p ~/.ansible/tmp/${company_short}
+    rm -rv ~/.ansible/tmp/fact-cache.json/*
+    mkdir -p ~/.ansible/tmp
     ansible-playbook plays/provisioning/gather-facts.yml $INVENTORY $CHECK $VERBOSE
 }
 provisioning_overview() {      ansible-playbook plays/provisioning/overview.yml $CAKE_ARGS; }
@@ -49,6 +50,7 @@ provisioning() {
     #run provisioning_cloud_provider_sys11
     #run provisioning_cloud_provider_profitbricks
     #run provisioning_cloud_provider_hetzner
+    run provisioning_upgrade_to_deb_11
     run provisioning_apt
     run provisioning_partition
     run provisioning_hostname
@@ -151,7 +153,7 @@ debug_cake_tmux() {
 debug_inventory_pass() {    inventory/dynamic/password-store/inventory.py --list; }
 
 debug_groups() {            ansible localhost -m debug -a 'var=groups' $CAKE_ARGS; }
-debug_ips() {               grep 'nic_' ~/.ansible/tmp/${company_short}/fact-cache.json/*; }
+debug_ips() {               grep 'nic_' ~/.ansible/tmp/fact-cache.json/*; }
 debug_test() {              ansible-playbook plays/debug/test.yml $CAKE_ARGS; }
 debug_vars() {              ansible all -m debug -a "var=hostvars[inventory_hostname]" $CAKE_ARGS; }
 debug_ping() {              ansible all -m ping $CAKE_ARGS; }

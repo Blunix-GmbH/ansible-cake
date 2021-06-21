@@ -16,12 +16,13 @@ apt-get -y install \
     build-essential \
     curl \
     dirmngr \
-    emacs \
+    emacs-nox \
     gcc \
     git \
     gnupg2 \
     gnupg-agent \
     haveged \
+    iputils-ping \
     ipcalc \
     locate \
     lsof \
@@ -46,4 +47,4 @@ apt-get -y install \
     whois
     #openssh-server \
 
-apt-get -o DPkg::Options::="--force-confnew" -y install sudo
+apt-get -o DPkg::Options::="--force-confold" -y install sudo

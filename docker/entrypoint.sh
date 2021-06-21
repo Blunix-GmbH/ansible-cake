@@ -15,6 +15,9 @@ su -l ansible -c "ln -v -s /usr/local/src/ansible-roles /home/ansible/playbook/.
 rm -f /usr/local/bin/cake
 ln -v -s /home/ansible/playbook/ansible-cake/ansible-cake /usr/local/bin/cake
 
+# Fix hostname lookup
+echo '127.0.0.1 ansible' >> /etc/hosts
+
 
 # Run cake
 su -l ansible -c cake

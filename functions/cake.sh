@@ -149,6 +149,11 @@ cake_ssh() {
     ssh_host=$2
     ssh_connection_keyword=$3
     ssh_user=$4
+    # Check if no arguments
+    if test -z $ssh_host; then
+        echo "$cake_prompt: Usage: cake ssh <host> <connection_type> <user>"
+        return 1
+    fi
     # Check if host exists
     if ! grep $ssh_host inventory/hosts >/dev/null 2>&1; then
         echo "$cake_prompt ERROR: host \"$ssh_host\" is not defined in inventory/hosts, aborting!"
