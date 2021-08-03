@@ -5,6 +5,19 @@
 set -e -x
 
 
+# No x-server
+echo "Package: x11-common
+Pin: release *
+Pin-Priority: -1
+
+Package: xauth
+Pin: release *
+Pin-Priority: -1
+
+Package: xdg-user-dirs
+Pin: release *
+Pin-Priority: -1" > /etc/apt/preferences
+
 
 # Install packages
 echo "deb http://ftp.de.debian.org/debian/ testing main\ndeb http://ftp.de.debian.org/debian/ testing-updates main\ndeb http://security.debian.org/ testing-security main" > /etc/apt/sources.list
@@ -19,6 +32,7 @@ apt-get -y install \
     emacs-nox \
     gcc \
     git \
+    git-crypt \
     gnupg2 \
     gnupg-agent \
     haveged \
@@ -41,10 +55,11 @@ apt-get -y install \
     tmux \
     unattended-upgrades \
     unzip \
-    vim \
+    vim-nox \
     virtualenvwrapper \
     wget \
     whois
     #openssh-server \
 
+# Install packages which need preseeded questions
 apt-get -o DPkg::Options::="--force-confold" -y install sudo

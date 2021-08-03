@@ -15,6 +15,7 @@ COPY requirements.txt /usr/local/src/playbook-requirements.txt
 # Run setup scripts
 RUN /usr/local/src/ansible-cake/docker/setup-scripts/basics.sh
 RUN /usr/local/src/ansible-cake/docker/setup-scripts/apt-packages.sh
+RUN /usr/local/src/ansible-cake/docker/setup-scripts/gpg-tui.sh
 RUN /usr/local/src/ansible-cake/docker/setup-scripts/terraform.sh
 RUN /usr/local/src/ansible-cake/docker/setup-scripts/pip-packages.sh
 RUN /usr/local/src/ansible-cake/docker/setup-scripts/dynamic-inventory-password-store.sh
