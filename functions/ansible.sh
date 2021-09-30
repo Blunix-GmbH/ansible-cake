@@ -1,25 +1,53 @@
-## INVENTORY
-inventory_pass_reencrypt() {
-    if ! which pass >/dev/null 2>&1; then
-        echo "$cake_prompt ERROR pass is not installed, aborting!"
-        exit 1
-    fi
-    test -d .pass/password-store/.gpg-id && mv -v .pass/password-store/.gpg-id .pass/password-store/.gpg-id.bak
-    # Import all employees keys
-    for gpg_key in `ls pass/gpg-keys/`; do
+## GPG
+gpg_import_public_keys() {
+    for gpg_key in `ls .pass/gpg-keys/`; do
         echo "$cake_prompt Importing gpg public key: $gpg_key"
         gpg2 --import pass/gpg-keys/$gpg_key
         gpg_key_name="$(echo $gpg_key | sed 's/.asc//g')"
         if ! gpg2 --list-keys $gpg_key_name | grep ultimate >/dev/null 2>&1; then
             echo "$cake_prompt You need to turst this key: $gpg_key"
-            sleep 2
+            echo "$cake_prompt Enter:   5 - y - quit"
+            sleep 5
             gpg2 --edit-key $gpg_key_name trust
         fi
         grep $gpg_key_name .pass/password-store/.gpg-id >/dev/null 2>&1 || echo $gpg_key_name >> .pass/password-store/.gpg-id
         echo
     done
-    # Reencrypt the passwords when required
+}
+
+gpg_pass_reencrypt() {
+    ls .pass/gpg-keys/ | sed 's/.asc$//g' > .pass/password-store/.gpg-id
     pass init --path=. $(cat .pass/password-store/.gpg-id)
+}
+
+gpg_git_secret_reencrypt() {
+    do_know_users="$(git secret whoknows | sort)"
+    should_know_users="$(ls .pass/gpg-keys/$git_secret_knows | sed 's/\.asc$//g' | sort)"
+
+    for should_know_user in "$should_know_users"; do
+        # user already knows
+        if [[ "$should_know_user" == *"$do_know_users"* ]]; then
+            echo "$cake_prompt User exists $should_know_user"
+            continue
+        # user has to be added
+        else
+            echo "$cake_prompt Adding user $should_know_user"
+            git secret tell "$should_know_user"
+        fi
+    done
+    # users to be removed
+    for do_know_user in "$do_know_users"; do
+        if [[ "$do_know_user" != *"should_know_users"* ]]; then
+            echo "$cake_prompt Removing user $should_know_user"
+            git secret killperson "$do_know_user"
+        fi
+    done
+}
+
+gpg_reencrypt() {
+    gpg_import_public_keys
+    gpg_pass_reencrypt
+    gpg_git_secret_reencrypt
 }
 
 

@@ -1,10 +1,6 @@
 #!/bin/bash
 #
 # Spawn docker container for ansible and login
-#
-#
-# TODO
-# - dont use host net
 
 
 set -e -x
@@ -14,6 +10,8 @@ set -e -x
 #sudo sysctl net.ipv4.conf.all.forwarding=1
 #sudo iptables -P FORWARD ACCEPT
 
+
+# Build container
 export DOCKER_BUILDKIT=1
 if [[ "$@" == "-f" ]]; then
 
@@ -23,9 +21,6 @@ if [[ "$@" == "-f" ]]; then
         docker rm $(docker ps -a -q)
     fi
     yes | docker image prune -a
-
-    # Create network
-    docker network ls | grep cakenet 1>/dev/null || docker network create --subnet=10.11.12.0/24 cakenet
 
     # Build from scratch
     docker build --progress=plain --file ansible-cake/docker/Dockerfile --network host --no-cache --ssh default -t "ansible-cake" .
@@ -37,11 +32,14 @@ else
 fi
 
 
+# Create network
+docker network ls | grep cakenet 1>/dev/null || docker network create --subnet=10.53.12.0/24 cakenet
+
 # Start container
-# TODO -ip 10.11.12.5
 docker run \
     --hostname ansible-cake \
-    --net=host \
+    --ip 10.53.12.5 \
+    --net=cakenet \
     --volume $SSH_AUTH_SOCK:/ssh-agent \
     --volume $(gpgconf --list-dirs agent-extra-socket):/home/ansible/.gnupg/S.gpg-agent \
     --env SSH_AUTH_SOCK=/ssh-agent \

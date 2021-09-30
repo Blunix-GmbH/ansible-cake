@@ -19,8 +19,29 @@ Pin: release *
 Pin-Priority: -1" > /etc/apt/preferences
 
 
+
+
+
+# Setup sources.list
+apt-get update
+apt-get -y install ca-certificates
+cat << EOF > /etc/apt/sources.list
+deb https://ftp.debian.org/debian bullseye main
+deb-src https://ftp.debian.org/debian bullseye main
+
+deb https://security.debian.org/debian-security bullseye-security main
+deb-src https://security.debian.org/debian-security bullseye-security main
+
+deb https://ftp.debian.org/debian bullseye-updates main
+deb-src https://ftp.debian.org/debian bullseye-updates main
+
+deb https://ftp.debian.org/debian bullseye-backports main
+deb-src https://ftp.debian.org/debian bullseye-backports main
+EOF
+
+
+
 # Install packages
-echo "deb http://ftp.de.debian.org/debian/ testing main\ndeb http://ftp.de.debian.org/debian/ testing-updates main\ndeb http://security.debian.org/ testing-security main" > /etc/apt/sources.list
 apt-get update
 apt-get -y upgrade
 apt-get -y install \
@@ -32,7 +53,7 @@ apt-get -y install \
     emacs-nox \
     gcc \
     git \
-    git-crypt \
+    git-secret \
     gnupg2 \
     gnupg-agent \
     haveged \
