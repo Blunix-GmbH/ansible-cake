@@ -5,20 +5,19 @@
 set -e -x
 
 
+
 # No x-server
-echo "Package: x11-common
-Pin: release *
-Pin-Priority: -1
-
-Package: xauth
-Pin: release *
-Pin-Priority: -1
-
-Package: xdg-user-dirs
-Pin: release *
-Pin-Priority: -1" > /etc/apt/preferences
-
-
+#echo "Package: x11-common
+#Pin: release *
+#Pin-Priority: -1
+#
+#Package: xauth
+#Pin: release *
+#Pin-Priority: -1
+#
+#Package: xdg-user-dirs
+#Pin: release *
+#Pin-Priority: -1" > /etc/apt/preferences
 
 
 
