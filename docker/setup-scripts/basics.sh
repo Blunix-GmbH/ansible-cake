@@ -13,6 +13,7 @@ adduser \
     --disabled-password \
    ansible
 usermod -aG sudo ansible
+usermod -aG audio ansible
 echo '%sudo ALL = (ALL) NOPASSWD: ALL' >> /etc/sudoers
 
 
