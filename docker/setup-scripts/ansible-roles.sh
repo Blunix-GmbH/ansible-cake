@@ -5,6 +5,7 @@
 set -e -x
 
 
+
 # Download most recent list of Blunix ansible-roles
 wget -O /usr/local/src/ansible-requirements.yml https://git.blunix.com/ansible-playbooks/requirements.yml/-/raw/master/requirements.yml
 
