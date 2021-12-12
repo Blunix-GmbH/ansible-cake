@@ -51,6 +51,7 @@ docker run \
     --cpus=4 \
     --volume $SSH_AUTH_SOCK:/ssh-agent \
     --volume $(gpgconf --list-dirs agent-extra-socket):/home/ansible/.gnupg/S.gpg-agent \
+    --volume /run/user/1000/:/run/user/1000/:ro \
     --env SSH_AUTH_SOCK=/ssh-agent \
     --mount src=~/.ssh,target=/home/ansible/.ssh,type=bind \
     --mount src=~/.gnupg,target=/home/ansible/.gnupg,type=bind \

@@ -41,7 +41,7 @@ Run a function and use limit, tags and verbose
 $ cake --limit cus_www_prod_web --tags apt,config -v -f 'www prod web apache'
 
 Run a function with --check disabled, where the console output is tee'd to a changelog file
-$ cake -f 'utils prod' -nc
+$ cake -f 'util prod' -nc
 
 SSH to a specific host
 $ cake -f ssh cus-util-prod-git-1 [vpn|pub] root

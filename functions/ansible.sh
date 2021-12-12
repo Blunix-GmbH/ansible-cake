@@ -75,9 +75,9 @@ provisioning_reboot() {        ansible all $CAKE_ARGS -m shell -a '/sbin/shutdow
 provisioning() {
     run provisioning_accept_ssh
     run provisioning_python
-    #run provisioning_cloud_provider_sys11
-    #run provisioning_cloud_provider_profitbricks
-    #run provisioning_cloud_provider_hetzner
+    run provisioning_cloud_provider_sys11
+    run provisioning_cloud_provider_profitbricks
+    run provisioning_cloud_provider_hetzner
     run provisioning_upgrade_to_deb_11
     run provisioning_apt
     run provisioning_partition
@@ -95,7 +95,7 @@ baseline_ssh() {            ansible-playbook plays/baseline/ssh.yml $CAKE_ARGS; 
 baseline_mailrelay() {      ansible-playbook plays/baseline/mailrelay.yml $CAKE_ARGS; }
 baseline_ntp() {            ansible-playbook plays/baseline/ntp.yml $CAKE_ARGS; }
 baseline_atop() {           ansible-playbook plays/baseline/atop.yml $CAKE_ARGS; }
-baseline_tinc() {           ansible-playbook plays/baseline/tinc/main.yml $CAKE_ARGS; }
+baseline_wireguard_mesh()   ansible-playbook plays/baseline/wireguard-mesh.yml $CAKE_ARGS; }
 baseline_fail2ban() {       ansible-playbook plays/baseline/fail2ban.yml $CAKE_ARGS; }
 baseline_shorewall() {      ansible-playbook plays/baseline/shorewall.yml $CAKE_ARGS; }
 baseline_letsencrypt() {    ansible-playbook plays/baseline/letsencrypt.yml $CAKE_ARGS; }
@@ -109,7 +109,7 @@ baseline() {
     run_tmux baseline_atop
     run_tmux baseline_letsencrypt
     wait_tmux
-    run baseline_tinc
+    run baseline_wireguard_mesh
     wait_tmux
     run baseline_fail2ban
     run baseline_shorewall
@@ -117,31 +117,41 @@ baseline() {
 
 
 
-## UTILITY STACK (UTILS)
-utils_wireguard() {         ansible-playbook plays/utilities/wireguard-server.yml $CAKE_ARGS; }
-utils_prometheus_server() { ansible-playbook plays/utilities/prometheus-server/main.yml $CAKE_ARGS; }
-utils_backuppc_server() {   ansible-playbook plays/utilities/backuppc-server.yml $CAKE_ARGS; }
-utils_graylog_server() {    ansible-playbook plays/utilities/graylog-server/main.yml $CAKE_ARGS; }
-utils_gitlab() {            ansible-playbook plays/utilities/gitlab.yml $CAKE_ARGS; }
-utils_gitlab_runner() {
-                            ansible-playbook plays/utilities/gitlab-runner.yml $CAKE_ARGS
-                            read -p "TODO To use the runner create a project in gitlab and set a runner token in its settings. Edit the gitlab_runner_registration_token password, then press ENTER" wait
+## UTILITY STACK SERVER COMPONENTS
+util_server_dnscrypt_proxy() { ansible-playbook plays/util/server/dnscrypt-proxy.yml $CAKE_ARGS; }
+util_server_wireguard() {      ansible-playbook plays/util/server/wireguard.yml $CAKE_ARGS; }
+util_server_gitlab() {         ansible-playbook plays/util/server/gitlab.yml $CAKE_ARGS; }
+util_server_backuppc() {       ansible-playbook plays/util/server/backuppc.yml $CAKE_ARGS; }
+util_server_prometheus() {     ansible-playbook plays/util/server/prometheus/main.yml $CAKE_ARGS; }
+util_server_graylog() {        ansible-playbook plays/util/server/graylog/main.yml $CAKE_ARGS; }
+
+util_server() {
+    run util_server_dnscrypt_proxy
+    run util_server_wireguard
+    run util_server_gitlab
+    run util_server_backuppc
+    run util_server_prometheus
+    run util_server_graylog
 }
 
-utils() {
-    run_tmux utils_letsencrypt
-    run_tmux utils_wireguard
-    wait_tmux
-    run_tmux utils_backuppc_server
-    run_tmux utils_graylog_server
-    run_tmux utils_prometheus_server
-    run_tmux utils_gitlab
-    wait_tmux
-    run_tmux baseline_backuppc_client
-    run_tmux baseline_prometheus_exporters
-    run_tmux baseline_graylog_client
-    run_tmux utils_gitlab_runner
-    wait_tmux
+
+
+## UTILITY STACK CLIENT COMPONENTS
+util_client_backuppc() {      ansible-playbook plays/util/client/backuppc.yml $CAKE_ARGS; }
+util_client_resolvconf() {    ansible-playbook plays/util/client/resolvconf.yml $CAKE_ARGS; }
+util_client_gitlab_runner() {
+    ansible-playbook plays/util/client/gitlab-runner.yml $CAKE_ARGS
+    read -p "TODO To use the runner create a project in gitlab and set a runner token in its settings. Edit the gitlab_runner_registration_token password, then press ENTER" wait
+}
+util_client_graylog() {       ansible-playbook plays/util/client/graylog.yml $CAKE_ARGS; }
+util_client_prometheus() {    ansible-playbook plays/util/client/prometheus.yml $CAKE_ARGS; }
+
+util_client() {
+    run util_client_backuppc
+    run util_client_resolvconf
+    run util_client_gitlab_runner
+    run util_client_graylog
+    run util_client_prometheus
 }
 
 
