@@ -127,6 +127,14 @@ while [[ $# -gt 0 ]]; do
             cake_ssh $original_args
             exit $?
             ;;
+        pwgen)
+            cake_pwgen
+            exit $?
+            ;;
+        log)
+            cake_log $original_args
+            exit $?
+            ;;
         *)
             POSITIONAL+=("$1")
             echo "$cake_prompt ERROR No such argument, aborting!"

@@ -22,6 +22,10 @@ cake [-v|--verbose]                   Verbose output
 cake [-vv|--very-verbose]             Very verbose output
 cake [-d|--debug]                     Debug output
 
+cake ssh <host-string> [vpn/pub]      SSH to a host matching <host-string> in inventory/hosts
+cake pwgen                            Generate a random password
+cake log                              Browse and view changelog files
+
 
 # Usage examples
 
@@ -32,25 +36,36 @@ Search for a specific function
 $ cake -s nginx
 
 Run the function \"debug_ping\"
+$ cake -f debug_ping
 $ cake -f 'debug ping'
 
 Run the function \"provisioning_accept_ssh\" with the inventory \"inventory/pub.yml\"
-$ cake -i pub -f 'provisioning accept ssh'
+$ cake -f provisioning_accept_ssh -i pub
 
-Run a function and use limit, tags and verbose
-$ cake --limit cus_www_prod_web --tags apt,config -v -f 'www prod web apache'
+Run a function and use --limit, --tags and --verbose
+$ cake -l cus_www_prod_web --tags apt,config -v -f www_prod_web_apache2
 
-Run a function with --check disabled, where the console output is tee'd to a changelog file
+Run a function with WITHOUT --check, where the console output is tee'd to a changelog file
 $ cake -f 'util prod' -nc
 
+
 SSH to a specific host
-$ cake -f ssh cus-util-prod-git-1 [vpn|pub] root
+$ cake ssh git-1 [vpn|pub] [root]
 
 Start a firefox browser with all of the utility stack WebUIs
 $ browser
 
 Start a ncurses GnuPG management tool
 $ gpg-tui
+
+Generate a secure password
+$ cake pwgen
+
+View changelog files
+$ cake log
+
+Grep changelog files for a specific string
+$ cake log letsencrypt
 "
 }
 
@@ -185,4 +200,21 @@ cake_ssh() {
     # Connect
     echo "$cake_prompt Executing: ssh ${ssh_user}@${ssh_ip}"
     ssh ${ssh_user}@${ssh_ip}
+}
+
+cake_pwgen() {
+    random_pw_length=$(( ( RANDOM % 32 ) + 32 ))
+    pwgen -sy --remove-chars=\"\'\` $random_pw_length
+}
+
+cake_log() {
+    log_grep_string=$2
+    (cd /home/ansible/playbook/changelog/ && find * -type f | grep "$log_grep_string")
+    echo
+    changelog_file_to_view=
+    until test -f "/home/ansible/playbook/changelog/$changelog_file_to_view"; do
+        read -p "File to view: " changelog_file_to_view
+        test -f "/home/ansible/playbook/changelog/$changelog_file_to_view" || echo "File not found, try again"
+    done
+    less --raw-control-chars /home/ansible/playbook/changelog/$changelog_file_to_view
 }

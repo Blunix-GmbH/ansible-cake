@@ -90,18 +90,20 @@ provisioning() {
 
 
 ## BASELINE
+baseline_dnscrypt_proxy() { ansible-playbook plays/baseline/dnscrypt-proxy.yml $CAKE_ARGS; }
 baseline_sudo() {           ansible-playbook plays/baseline/sudo.yml $CAKE_ARGS; }
 baseline_ssh() {            ansible-playbook plays/baseline/ssh.yml $CAKE_ARGS; }
 baseline_mailrelay() {      ansible-playbook plays/baseline/mailrelay.yml $CAKE_ARGS; }
 baseline_ntp() {            ansible-playbook plays/baseline/ntp.yml $CAKE_ARGS; }
 baseline_atop() {           ansible-playbook plays/baseline/atop.yml $CAKE_ARGS; }
-baseline_wireguard_mesh()   ansible-playbook plays/baseline/wireguard-mesh.yml $CAKE_ARGS; }
+baseline_wireguard_mesh() { ansible-playbook plays/baseline/wireguard-mesh.yml $CAKE_ARGS; }
 baseline_fail2ban() {       ansible-playbook plays/baseline/fail2ban.yml $CAKE_ARGS; }
 baseline_shorewall() {      ansible-playbook plays/baseline/shorewall.yml $CAKE_ARGS; }
 baseline_letsencrypt() {    ansible-playbook plays/baseline/letsencrypt.yml $CAKE_ARGS; }
 
 # Run complete baseline
 baseline() {
+    run_tmux baseline_dnscrypt_proxy
     run_tmux baseline_sudo
     run_tmux baseline_ssh
     run_tmux baseline_mailrelay
@@ -118,7 +120,6 @@ baseline() {
 
 
 ## UTILITY STACK SERVER COMPONENTS
-util_server_dnscrypt_proxy() { ansible-playbook plays/util/server/dnscrypt-proxy.yml $CAKE_ARGS; }
 util_server_wireguard() {      ansible-playbook plays/util/server/wireguard.yml $CAKE_ARGS; }
 util_server_gitlab() {         ansible-playbook plays/util/server/gitlab.yml $CAKE_ARGS; }
 util_server_backuppc() {       ansible-playbook plays/util/server/backuppc.yml $CAKE_ARGS; }
@@ -126,7 +127,6 @@ util_server_prometheus() {     ansible-playbook plays/util/server/prometheus/mai
 util_server_graylog() {        ansible-playbook plays/util/server/graylog/main.yml $CAKE_ARGS; }
 
 util_server() {
-    run util_server_dnscrypt_proxy
     run util_server_wireguard
     run util_server_gitlab
     run util_server_backuppc
@@ -138,7 +138,6 @@ util_server() {
 
 ## UTILITY STACK CLIENT COMPONENTS
 util_client_backuppc() {      ansible-playbook plays/util/client/backuppc.yml $CAKE_ARGS; }
-util_client_resolvconf() {    ansible-playbook plays/util/client/resolvconf.yml $CAKE_ARGS; }
 util_client_gitlab_runner() {
     ansible-playbook plays/util/client/gitlab-runner.yml $CAKE_ARGS
     read -p "TODO To use the runner create a project in gitlab and set a runner token in its settings. Edit the gitlab_runner_registration_token password, then press ENTER" wait
@@ -148,7 +147,6 @@ util_client_prometheus() {    ansible-playbook plays/util/client/prometheus.yml 
 
 util_client() {
     run util_client_backuppc
-    run util_client_resolvconf
     run util_client_gitlab_runner
     run util_client_graylog
     run util_client_prometheus
