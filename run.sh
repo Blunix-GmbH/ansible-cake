@@ -19,10 +19,7 @@ if [[ "$@" == "-f" ]]; then
     done
 
     # Cleanup old images
-    docker image list -a --no-trunc | grep ansible-cake | while read line; do
-        id=$(echo $line | awk '{print $1}')
-        docker image prune -f $id
-    done
+    docker image rm -f ansible-cake
 
     # Build from scratch
     docker build --progress=plain --file ansible-cake/docker/Dockerfile --network host --no-cache --ssh default -t "ansible-cake" .
