@@ -122,14 +122,14 @@ baseline() {
 ## UTILITY STACK SERVER COMPONENTS
 util_server_wireguard() {      ansible-playbook plays/util/server/wireguard.yml $CAKE_ARGS; }
 util_server_gitlab() {         ansible-playbook plays/util/server/gitlab.yml $CAKE_ARGS; }
-util_server_backuppc() {       ansible-playbook plays/util/server/backuppc.yml $CAKE_ARGS; }
+util_server_borgbackup() {     ansible-playbook plays/util/server/borgbackup.yml $CAKE_ARGS; }
 util_server_prometheus() {     ansible-playbook plays/util/server/prometheus/main.yml $CAKE_ARGS; }
 util_server_graylog() {        ansible-playbook plays/util/server/graylog/main.yml $CAKE_ARGS; }
 
 util_server() {
     run util_server_wireguard
     run util_server_gitlab
-    run util_server_backuppc
+    run util_server_borgbackup
     run util_server_prometheus
     run util_server_graylog
 }
@@ -137,7 +137,7 @@ util_server() {
 
 
 ## UTILITY STACK CLIENT COMPONENTS
-util_client_backuppc() {      ansible-playbook plays/util/client/backuppc.yml $CAKE_ARGS; }
+util_client_borgbackup() {    ansible-playbook plays/util/client/borgbackup.yml $CAKE_ARGS; }
 util_client_gitlab_runner() {
     ansible-playbook plays/util/client/gitlab-runner.yml $CAKE_ARGS
     read -p "TODO To use the runner create a project in gitlab and set a runner token in its settings. Edit the gitlab_runner_registration_token password, then press ENTER" wait
@@ -146,7 +146,7 @@ util_client_graylog() {       ansible-playbook plays/util/client/graylog.yml $CA
 util_client_prometheus() {    ansible-playbook plays/util/client/prometheus.yml $CAKE_ARGS; }
 
 util_client() {
-    run util_client_backuppc
+    run util_client_borgbackup
     run util_client_gitlab_runner
     run util_client_graylog
     run util_client_prometheus

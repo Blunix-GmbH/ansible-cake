@@ -204,7 +204,7 @@ cake_ssh() {
 
 cake_pwgen() {
     random_pw_length=$(( ( RANDOM % 32 ) + 32 ))
-    pwgen -sy --remove-chars=\"\'\` $random_pw_length
+    pwgen -sy --remove-chars=\"\'\` $random_pw_length 1
 }
 
 cake_log() {
