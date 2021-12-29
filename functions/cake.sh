@@ -23,7 +23,7 @@ cake [-vv|--very-verbose]             Very verbose output
 cake [-d|--debug]                     Debug output
 
 cake ssh <host-string> [vpn/pub]      SSH to a host matching <host-string> in inventory/hosts
-cake pwgen                            Generate a random password
+cake pwgen <name>                     Generate a random password and save it in pass as <name>
 cake log                              Browse and view changelog files
 
 
@@ -58,8 +58,8 @@ $ browser
 Start a ncurses GnuPG management tool
 $ gpg-tui
 
-Generate a secure password
-$ cake pwgen
+Generate a secure password named www_prod_apache2_htpasswd
+$ cake pwgen www_prod_apache2_htpasswd
 
 View changelog files
 $ cake log
@@ -203,8 +203,17 @@ cake_ssh() {
 }
 
 cake_pwgen() {
+    if test -z $2; then
+        echo "$cake_prompt ERROR: Please specify the pass password name, aborting!"
+        exit 1
+    elif test -f /home/ansible/playbook/.pass/password-store/$2.gpg; then
+        echo "$cake_prompt ERROR: pass password file $2 already exists, aborting!"
+        exit 1
+    fi
     random_pw_length=$(( ( RANDOM % 32 ) + 32 ))
-    pwgen -sy --remove-chars=\"\'\` $random_pw_length 1
+    pwgen -sy --remove-chars=\"\'\` $random_pw_length 1 | pass insert -e $2
+    echo pass show $2
+    pass show $2
 }
 
 cake_log() {

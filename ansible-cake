@@ -128,7 +128,7 @@ while [[ $# -gt 0 ]]; do
             exit $?
             ;;
         pwgen)
-            cake_pwgen
+            cake_pwgen $original_args
             exit $?
             ;;
         log)
