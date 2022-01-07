@@ -129,8 +129,8 @@ util_server_graylog() {        ansible-playbook plays/util/server/graylog/main.y
 util_server() {
     run util_server_wireguard
     run util_server_gitlab
-    run util_server_borgbackup
     run util_server_prometheus
+    run util_server_borgbackup
     run util_server_graylog
 }
 
@@ -193,3 +193,4 @@ debug_ips() {               grep 'nic_' ~/.ansible/tmp/fact-cache.json/*; }
 debug_test() {              ansible-playbook plays/debug/test.yml $CAKE_ARGS; }
 debug_vars() {              ansible all -m debug -a "var=hostvars[inventory_hostname]" $CAKE_ARGS; }
 debug_ping() {              ansible all -m ping $CAKE_ARGS; }
+debug_borg_backups() {      ANSIBLE_STDOUT_CALLBACK=True ANSIBLE_LOAD_CALLBACK_PLUGINS=json ansible all -m shell -a "source /root/.bashrc.d/borgbackup.sh && borg list executable=/bin/bash" $CAKE_ARGS; }

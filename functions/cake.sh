@@ -113,6 +113,8 @@ execute() {
             if [[ "$CHECK" == "" ]]; then
                 changelog_file=${changelog_dir}/${current_time}_${cake_username}_${FUNCTION}.log
                 echo "$cake_prompt ${green_color}INFO${clear_color} saving output to changelog file: $changelog_file"
+                # Ensure git hooks are present
+                cp -f /home/ansible/playbook/.githooks/{pre-commit,post-pull} /home/ansible/playbook/.git/hooks/
                 mkdir -p $changelog_dir
                 exec &> >(tee -a "$changelog_file")
             fi

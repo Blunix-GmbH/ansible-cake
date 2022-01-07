@@ -46,6 +46,7 @@ apt-get -y install \
     apt-transport-https \
     autogen \
     build-essential \
+    bind9-host \
     curl \
     dirmngr \
     emacs-nox \
