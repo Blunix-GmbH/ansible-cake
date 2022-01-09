@@ -6,25 +6,26 @@ $cake_prompt is a script for executing collections of BASH functions containing 
 
 # Available arguments
 
-cake [-h|--help]                      Print this help page
+cake [-h|--help]                          Print this help page
 
-cake [-lf|--list-functions]           List all cake functions
-cake [-s|--search string]             Search all cake functions names for the given string
-cake [-f|--function function_name]    Execute a given cake function
+cake [-lf|--list-functions]               List all cake functions
+cake [-s|--search string]                 Search all cake functions names for the given string
+cake [-f|--function function_name]        Execute a given cake function
 
-cake [-i|--inventory inventory_name]  Use the specified inventory (normally pub or vpn, default: vpn)
-cake [-l|--limit target,target]       Limit ansible commands to a specific host, group or list hosts and groups
-cake [-t|--tags tag,tag]              Limit ansible roles to only execute tasks matching the given tags
+cake [-i|--inventory inventory_name]      Use the specified inventory (normally pub or vpn, default: vpn)
+cake [-l|--limit target,target]           Limit ansible commands to a specific host, group or list hosts and groups
+cake [-t|--tags tag,tag]                  Limit ansible roles to only execute tasks matching the given tags
 
-cake [-nc|--no-check]                 Disable ansible check mode (always on by default)
+cake [-nc|--no-check]                     Disable ansible check mode (always on by default)
 
-cake [-v|--verbose]                   Verbose output
-cake [-vv|--very-verbose]             Very verbose output
-cake [-d|--debug]                     Debug output
+cake [-v|--verbose]                       Verbose output
+cake [-vv|--very-verbose]                 Very verbose output
+cake [-d|--debug]                         Debug output
 
-cake ssh <host-string> [vpn/pub]      SSH to a host matching <host-string> in inventory/hosts
-cake pwgen <name>                     Generate a random password and save it in pass as <name>
-cake log                              Browse and view changelog files
+cake ssh <host-string> [user] [vpn/pub]   SSH to a host matching <host-string> in inventory/hosts
+                                          Default user: root, default connection: vpn
+cake pwgen <name>                         Generate a random password and save it in pass as <name>
+cake log [grep-string]                    Browse and view changelog files. Use [grep-string] to limit logfile names matching it
 
 
 # Usage examples
@@ -50,7 +51,7 @@ $ cake -f 'util prod' -nc
 
 
 SSH to a specific host
-$ cake ssh git-1 [vpn|pub] [root]
+$ cake ssh git-1 git pub
 
 Start a firefox browser with all of the utility stack WebUIs
 $ browser
@@ -173,8 +174,8 @@ wait_tmux() {
 # Helper functions
 cake_ssh() {
     ssh_host=$2
-    ssh_connection_keyword=$3
-    ssh_user=$4
+    ssh_user=${3:-root}
+    ssh_connection_keyword=${4:-vpn}
     # Check if no arguments
     if test -z $ssh_host; then
         echo "$cake_prompt: Usage: cake ssh <host> <connection_type> <user>"

@@ -138,10 +138,7 @@ util_server() {
 
 ## UTILITY STACK CLIENT COMPONENTS
 util_client_borgbackup() {    ansible-playbook plays/util/client/borgbackup.yml $CAKE_ARGS; }
-util_client_gitlab_runner() {
-    ansible-playbook plays/util/client/gitlab-runner.yml $CAKE_ARGS
-    read -p "TODO To use the runner create a project in gitlab and set a runner token in its settings. Edit the gitlab_runner_registration_token password, then press ENTER" wait
-}
+util_client_gitlab_runner() { ansible-playbook plays/util/client/gitlab-runner.yml $CAKE_ARGS; }
 util_client_graylog() {       ansible-playbook plays/util/client/graylog.yml $CAKE_ARGS; }
 util_client_prometheus() {    ansible-playbook plays/util/client/prometheus.yml $CAKE_ARGS; }
 
