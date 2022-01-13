@@ -39,6 +39,10 @@ RUN /usr/local/src/ansible-cake/docker/setup-scripts/browser.sh
 COPY ansible-cake/docker/setup-scripts/finalize.sh /usr/local/src/ansible-cake/docker/setup-scripts/finalize.sh
 RUN /usr/local/src/ansible-cake/docker/setup-scripts/finalize.sh
 
+# Fix for OSX ssh-agent
+# Ref https://github.com/drud/ddev/blob/master/containers/ddev-ssh-agent/Dockerfile
+RUN mkdir /tmp/.ssh-agent && chmod 777 /tmp/.ssh-agent
+
 
 # Define entrypoint script
 ENV DISPLAY :0
