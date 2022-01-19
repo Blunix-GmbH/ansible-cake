@@ -22,13 +22,15 @@ cake [-v|--verbose]                       Verbose output
 cake [-vv|--very-verbose]                 Very verbose output
 cake [-d|--debug]                         Debug output
 
+cake setup                                Run initial setup steps when using cake the first time
+
 cake ssh <host-string> [user] [vpn/pub]   SSH to a host matching <host-string> in inventory/hosts
                                           Default user: root, default connection: vpn
 cake pwgen <name>                         Generate a random password and save it in pass as <name>
 cake log [grep-string]                    Browse and view changelog files. Use [grep-string] to limit logfile names matching it
 
 
-# Usage examples
+# Ansible / Terraform related usage examples
 
 List all available functions
 $ cake -lf
@@ -50,6 +52,11 @@ Run a function with WITHOUT --check, where the console output is tee'd to a chan
 $ cake -f 'util prod' -nc
 
 
+# cake toolbox related usage examples
+
+Before using cake the first time
+$ cake setup
+
 SSH to a specific host
 $ cake ssh git-1 git pub
 
@@ -70,6 +77,16 @@ $ cake log letsencrypt
 "
 }
 
+
+
+# First run check
+cake_check_first_run() {
+    if [[ "$git_username" == "EDITME" ]]; then
+        echo "$cake_prompt This seems to be the first time you run cake. Please run \`cake setup\` first, aborting!"
+        exit 1
+    fi
+
+}
 
 
 # list available functions
@@ -229,4 +246,11 @@ cake_log() {
         test -f "/home/ansible/playbook/changelog/$changelog_file_to_view" || echo "File not found, try again"
     done
     less --raw-control-chars /home/ansible/playbook/changelog/$changelog_file_to_view
+}
+
+cake_setup() {
+    test -f /home/ansible/playbook/.env.user || cp -v /home/ansible/playbook/.env.user.example /home/ansible/playbook/.env.user
+    nano /home/ansible/playbook/.env.user
+    gpg_import_public_keys
+    .git/hooks/post-pull
 }

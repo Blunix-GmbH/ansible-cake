@@ -63,6 +63,7 @@ source_file() {
 
 }
 source_file functions/cake.sh
+cake_check_first_run
 
 
 ## PARSE ARGUMENTS
@@ -133,6 +134,10 @@ while [[ $# -gt 0 ]]; do
             ;;
         log)
             cake_log $original_args
+            exit $?
+            ;;
+        setup)
+            cake_setup
             exit $?
             ;;
         *)
