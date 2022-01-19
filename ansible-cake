@@ -45,7 +45,7 @@ if ! tmux has-session -t ansible-cake 2>/dev/null; then
     tmux set -t ansible-cake.0 -g mouse on
     tmux set -t ansible-cake.0 -g status off
     tmux set -t ansible-cake.0 -g history-limit 999999999
-    tmux send-keys -t ansible-cake.0 "source /home/ansible/.virtualenvs/playbook/bin/activate 1>/dev/null; cd $playbook_dir; source .env; source .env.user; ssh-add /home/ansible/.ssh/id_ed25519; $original_command" ENTER
+    tmux send-keys -t ansible-cake.0 "source /home/ansible/.virtualenvs/playbook/bin/activate 1>/dev/null; cd $playbook_dir; source .env; source .env.user; ssh-add /home/ansible/.ssh/id_ed25519; $original_command; source /home/ansible/.bashrc" ENTER
     tmux attach-session -t ansible-cake
     exit
 fi

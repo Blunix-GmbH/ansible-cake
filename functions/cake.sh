@@ -191,7 +191,7 @@ wait_tmux() {
 # Helper functions
 cake_ssh() {
     ssh_host=$2
-    ssh_user=${3:-root}
+    ssh_user=${3:-$cake_ssh_username}
     ssh_connection_keyword=${4:-vpn}
     # Check if no arguments
     if test -z $ssh_host; then
