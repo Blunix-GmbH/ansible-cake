@@ -4,7 +4,7 @@ usage() {
 $cake_prompt is a script for executing collections of BASH functions containing ansible-playbook commands
 
 
-# Available arguments
+## AVAILABLE ARGUMENTS ##
 
 cake [-h|--help]                          Print this help page
 
@@ -30,50 +30,50 @@ cake pwgen <name>                         Generate a random password and save it
 cake log [grep-string]                    Browse and view changelog files. Use [grep-string] to limit logfile names matching it
 
 
-# Ansible / Terraform related usage examples
+## ANSIBLE / TERRAFORM EXAMPLES ##
 
-List all available functions
-$ cake -lf
+# List all available functions
+cake -lf
 
-Search for a specific function
-$ cake -s nginx
+# Search for a specific function
+cake -s nginx
 
-Run the function \"debug_ping\"
-$ cake -f debug_ping
-$ cake -f 'debug ping'
+# Run the function \"debug_ping\"
+cake -f debug_ping
+cake -f 'debug ping'
 
-Run the function \"provisioning_accept_ssh\" with the inventory \"inventory/pub.yml\"
-$ cake -f provisioning_accept_ssh -i pub
+# Run the function \"provisioning_accept_ssh\" with the inventory \"inventory/pub.yml\"
+cake -f provisioning_accept_ssh -i pub
 
-Run a function and use --limit, --tags and --verbose
-$ cake -l cus_www_prod_web --tags apt,config -v -f www_prod_web_apache2
+# Run a function and use --limit, --tags and --verbose
+cake -l cus_www_prod_web --tags apt,config -v -f www_prod_web_apache2
 
-Run a function with WITHOUT --check, where the console output is tee'd to a changelog file
-$ cake -f 'util prod' -nc
+# Run a function with WITHOUT --check, where the console output is tee'd to a changelog file
+cake -f 'util prod' -nc
 
 
-# cake toolbox related usage examples
+## CAKE TOOLS RELATED EXAMPLES ##
 
-Before using cake the first time
-$ cake setup
+# Before using cake the first time
+cake setup
 
-SSH to a specific host
-$ cake ssh git-1 git pub
+# SSH to a specific host
+cake ssh git-1 git pub
 
-Start a firefox browser with all of the utility stack WebUIs
-$ browser
+# Start a firefox browser with all of the utility stack WebUIs
+browser
 
-Start a ncurses GnuPG management tool
-$ gpg-tui
+# Start a ncurses GnuPG management tool
+gpg-tui
 
-Generate a secure password named www_prod_apache2_htpasswd
-$ cake pwgen www_prod_apache2_htpasswd
+# Generate a secure password named www_prod_apache2_htpasswd
+cake pwgen www_prod_apache2_htpasswd
 
-View changelog files
-$ cake log
+# View changelog files
+cake log
 
-Grep changelog files for a specific string
-$ cake log letsencrypt
+# Grep changelog files for a specific string
+cake log letsencrypt
 "
 }
 
@@ -251,6 +251,7 @@ cake_log() {
 cake_setup() {
     test -f /home/ansible/playbook/.env.user || cp -v /home/ansible/playbook/.env.user.example /home/ansible/playbook/.env.user
     nano /home/ansible/playbook/.env.user
+    source /home/ansible/playbook/ansible-cake/functions/ansible.sh
     gpg_import_public_keys
     .git/hooks/post-pull
 }

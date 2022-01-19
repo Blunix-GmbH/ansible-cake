@@ -1,28 +1,28 @@
 ## GPG
 gpg_import_public_keys() {
-    for gpg_key in `ls .pass/gpg-keys/`; do
+    for gpg_key in `ls /home/ansible/playbook/.pass/gpg-keys/`; do
         echo "$cake_prompt Importing gpg public key: $gpg_key"
-        gpg2 --import pass/gpg-keys/$gpg_key
+        gpg2 --import /home/ansible/playbook/.pass/gpg-keys/$gpg_key
         gpg_key_name="$(echo $gpg_key | sed 's/.asc//g')"
         if ! gpg2 --list-keys $gpg_key_name | grep ultimate >/dev/null 2>&1; then
             echo "$cake_prompt You need to turst this key: $gpg_key"
             echo "$cake_prompt Enter:   5 - y - quit"
-            sleep 5
+            read -p "$cake_prompt Press enter to continue " wait_to_press_enter
             gpg2 --edit-key $gpg_key_name trust
         fi
-        grep $gpg_key_name .pass/password-store/.gpg-id >/dev/null 2>&1 || echo $gpg_key_name >> .pass/password-store/.gpg-id
+        grep $gpg_key_name /home/ansible/playbook/.pass/password-store/.gpg-id >/dev/null 2>&1 || echo $gpg_key_name >> /home/ansible/playbook/.pass/password-store/.gpg-id
         echo
     done
 }
 
 gpg_pass_reencrypt() {
-    ls .pass/gpg-keys/ | sed 's/.asc$//g' > .pass/password-store/.gpg-id
-    pass init --path=. $(cat .pass/password-store/.gpg-id)
+    ls /home/ansible/playbook/.pass/gpg-keys/ | sed 's/.asc$//g' > /home/ansible/playbook/.pass/password-store/.gpg-id
+    pass init --path=. $(cat /home/ansible/playbook/.pass/password-store/.gpg-id)
 }
 
 gpg_git_secret_reencrypt() {
     do_know_users="$(git secret whoknows | sort)"
-    should_know_users="$(ls .pass/gpg-keys/$git_secret_knows | sed 's/\.asc$//g' | sort)"
+    should_know_users="$(ls /home/ansible/playbook/.pass/gpg-keys/$git_secret_knows | sed 's/\.asc$//g' | sort)"
 
     for should_know_user in "$should_know_users"; do
         # user already knows
