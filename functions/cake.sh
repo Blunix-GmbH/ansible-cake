@@ -1,82 +1,81 @@
 # print use
 usage() {
-    echo "
-$cake_prompt is a script for executing collections of BASH functions containing ansible-playbook commands
+    echo -e "
+$cake_prompt is a script for executing collections of BASH functions containing ansible-playbook or related commands.
 
 
-## AVAILABLE ARGUMENTS ##
+$(tput setaf 2)## AVAILABLE ARGUMENTS ##$(tput sgr0)
 
-cake [-h|--help]                          Print this help page
+cake [-h|--help]                          $(tput setaf 7)Print this help page$(tput sgr0)
 
-cake [-lf|--list-functions]               List all cake functions
-cake [-s|--search string]                 Search all cake functions names for the given string
-cake [-f|--function function_name]        Execute a given cake function
+cake [-lf|--list-functions]               $(tput setaf 7)List all cake functions$(tput sgr0)
+cake [-s|--search string]                 $(tput setaf 7)Search all cake functions names for the given string$(tput sgr0)
+cake [-f|--function function_name]        $(tput setaf 7)Execute a given cake function$(tput sgr0)
 
-cake [-i|--inventory inventory_name]      Use the specified inventory (normally pub or vpn, default: vpn)
-cake [-l|--limit target,target]           Limit ansible commands to a specific host, group or list hosts and groups
-cake [-t|--tags tag,tag]                  Limit ansible roles to only execute tasks matching the given tags
+cake [-i|--inventory inventory_name]      $(tput setaf 7)Use the specified inventory (normally pub or vpn, default: vpn)$(tput sgr0)
+cake [-l|--limit target,target]           $(tput setaf 7)Limit ansible commands to a specific host, group or list hosts and groups$(tput sgr0)
+cake [-t|--tags tag,tag]                  $(tput setaf 7)Limit ansible roles to only execute tasks matching the given tags$(tput sgr0)
 
-cake [-nc|--no-check]                     Disable ansible check mode (always on by default)
+cake [-nc|--no-check]                     $(tput setaf 7)Disable ansible check mode (always on by default)$(tput sgr0)
 
-cake [-v|--verbose]                       Verbose output
-cake [-vv|--very-verbose]                 Very verbose output
-cake [-d|--debug]                         Debug output
+cake [-v|--verbose]                       $(tput setaf 7)Verbose output$(tput sgr0)
+cake [-vv|--very-verbose]                 $(tput setaf 7)Very verbose output$(tput sgr0)
+cake [-d|--debug]                         $(tput setaf 7)Debug output$(tput sgr0)
 
-cake setup                                Run initial setup steps when using cake the first time
+cake setup                                $(tput setaf 7)Run initial setup steps when using cake the first time$(tput sgr0)
 
-cake ssh <host-string> [user] [vpn/pub]   SSH to a host matching <host-string> in inventory/hosts
-                                          Default user: root, default connection: vpn
-cake pwgen <name>                         Generate a random password and save it in pass as <name>
-cake log [grep-string]                    Browse and view changelog files. Use [grep-string] to limit logfile names matching it
+cake ssh <host-string> [user] [vpn/pub]   $(tput setaf 7)SSH to a host matching <host-string> in inventory/hosts$(tput sgr0)
+                                          $(tput setaf 7)Default user: root, default connection: vpn$(tput sgr0)
+cake pwgen <name>                         $(tput setaf 7)Generate a random password and save it in pass as <name>$(tput sgr0)
+cake log [grep-string]                    $(tput setaf 7)Browse and view changelog files. Use [grep-string] to limit logfile names matching it$(tput sgr0)
 
 
-## ANSIBLE / TERRAFORM EXAMPLES ##
+$(tput setaf 2)## ANSIBLE / TERRAFORM EXAMPLES ##$(tput sgr0)
 
-# List all available functions
+$(tput setaf 7)# List all available functions$(tput sgr0)
 cake -lf
 
-# Search for a specific function
+$(tput setaf 7)# Search for a specific function$(tput sgr0)
 cake -s nginx
 
-# Run the function \"debug_ping\"
+$(tput setaf 7)# Run the function \"debug_ping\"$(tput sgr0)
 cake -f debug_ping
 cake -f 'debug ping'
 
-# Run the function \"provisioning_accept_ssh\" with the inventory \"inventory/pub.yml\"
+$(tput setaf 7)# Run the function \"provisioning_accept_ssh\" with the inventory \"inventory/pub.yml\"$(tput sgr0)
 cake -f provisioning_accept_ssh -i pub
 
-# Run a function and use --limit, --tags and --verbose
+$(tput setaf 7)# Run a function and use --limit, --tags and --verbose$(tput sgr0)
 cake -l cus_www_prod_web --tags apt,config -v -f www_prod_web_apache2
 
-# Run a function with WITHOUT --check, where the console output is tee'd to a changelog file
+$(tput setaf 7)# Run a function with WITHOUT --check, where the console output is tee'd to a changelog file$(tput sgr0)
 cake -f 'util prod' -nc
 
 
-## CAKE TOOLS RELATED EXAMPLES ##
+$(tput setaf 2)## CAKE TOOLS RELATED EXAMPLES ##$(tput sgr0)
 
-# Before using cake the first time
+$(tput setaf 7)# Before using cake the first time$(tput sgr0)
 cake setup
 
-# SSH to a specific host
+$(tput setaf 7)# SSH to a specific host$(tput sgr0)
 cake ssh git-1 git pub
 
-# Start a firefox browser with all of the utility stack WebUIs
+$(tput setaf 7)# Start a firefox browser with all of the utility stack WebUIs$(tput sgr0)
 browser
 
-# Start a ncurses GnuPG management tool
+$(tput setaf 7)# Start a ncurses GnuPG management tool$(tput sgr0)
 gpg-tui
 
-# Generate a secure password named www_prod_apache2_htpasswd
+$(tput setaf 7)# Generate a secure password named www_prod_apache2_htpasswd$(tput sgr0)
 cake pwgen www_prod_apache2_htpasswd
 
-# View changelog files
+$(tput setaf 7)# View changelog files$(tput sgr0)
 cake log
 
-# Grep changelog files for a specific string
+$(tput setaf 7)# Grep changelog files for a specific string$(tput sgr0)
 cake log letsencrypt
 "
 }
-
 
 
 # First run check
