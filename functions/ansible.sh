@@ -58,7 +58,6 @@ provisioning_python() {                 ansible-playbook plays/provisioning/pyth
 provisioning_cloud_provider_hetzner() { ansible-playbook plays/provisioning/cloud-provider/hetzner.yml $CAKE_ARGS; }
 provisioning_cloud_provider_ionos() {   ansible-playbook plays/provisioning/cloud-provider/ionos.yml $CAKE_ARGS; }
 provisioning_cloud_provider_sys11() {   ansible-playbook plays/provisioning/cloud-provider/sys11.yml $CAKE_ARGS; }
-provisioning_upgrade_to_deb_11() {      ansible-playbook plays/provisioning/cloud-provider/upgrade-debian-10-to-11.yml $CAKE_ARGS; }
 provisioning_apt() {                    ansible-playbook plays/provisioning/apt.yml $CAKE_ARGS; }
 provisioning_partition() {              ansible-playbook plays/provisioning/partition.yml $CAKE_ARGS; }
 provisioning_hostname() {               ansible-playbook plays/provisioning/hostname.yml $CAKE_ARGS; }
@@ -78,7 +77,6 @@ provisioning() {
     run provisioning_cloud_provider_sys11
     run provisioning_cloud_provider_profitbricks
     run provisioning_cloud_provider_hetzner
-    run provisioning_upgrade_to_deb_11
     run provisioning_apt
     run provisioning_partition
     run provisioning_hostname
