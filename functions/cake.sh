@@ -237,7 +237,7 @@ cake_pwgen() {
 
 cake_log() {
     log_grep_string=$2
-    (cd /home/ansible/playbook/changelog/ && find * -type f | grep "$log_grep_string")
+    (cd /home/ansible/playbook/changelog/ && find * -type f | grep -v "\.secret$" | grep "$log_grep_string")
     echo
     changelog_file_to_view=
     until test -f "/home/ansible/playbook/changelog/$changelog_file_to_view"; do
