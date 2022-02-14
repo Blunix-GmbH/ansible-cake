@@ -67,7 +67,7 @@ provisioning_gather_facts() {
     mkdir -p ~/.ansible/tmp
     ansible-playbook plays/provisioning/gather-facts.yml $INVENTORY $CHECK $VERBOSE
 }
-provisioning_overview() {      ansible-playbook plays/provisioning/overview.yml $CAKE_ARGS; }
+provisioning_overview() {      ansible-playbook plays/provisioning/overview.yml $INVENTORY $CHECK $VERBOSE; }
 provisioning_reboot() {        ansible all $CAKE_ARGS -m shell -a '/sbin/shutdown -r now'; }
 
 # Run complete provisioning
@@ -88,29 +88,28 @@ provisioning() {
 
 
 ## BASELINE
-baseline_dnscrypt_proxy() { ansible-playbook plays/baseline/dnscrypt-proxy.yml $CAKE_ARGS; }
+baseline_dnscrypt_proxy() { ansible-playbook plays/baseline/dnscrypt-proxy.yml $$INVENTORY $CHECK $VERBOSE; }
 baseline_sudo() {           ansible-playbook plays/baseline/sudo.yml $CAKE_ARGS; }
 baseline_ssh() {            ansible-playbook plays/baseline/ssh.yml $CAKE_ARGS; }
 baseline_mailrelay() {      ansible-playbook plays/baseline/mailrelay.yml $CAKE_ARGS; }
 baseline_ntp() {            ansible-playbook plays/baseline/ntp.yml $CAKE_ARGS; }
 baseline_atop() {           ansible-playbook plays/baseline/atop.yml $CAKE_ARGS; }
-baseline_wireguard_mesh() { ansible-playbook plays/baseline/wireguard-mesh.yml $CAKE_ARGS; }
+baseline_letsencrypt() {    ansible-playbook plays/baseline/letsencrypt.yml $CAKE_ARGS; }
+baseline_wireguard_mesh() { ansible-playbook plays/baseline/wireguard-mesh.yml $INVENTORY $CHECK $VERBOSE; }
 baseline_fail2ban() {       ansible-playbook plays/baseline/fail2ban.yml $CAKE_ARGS; }
 baseline_shorewall() {      ansible-playbook plays/baseline/shorewall.yml $CAKE_ARGS; }
-baseline_letsencrypt() {    ansible-playbook plays/baseline/letsencrypt.yml $CAKE_ARGS; }
 
 # Run complete baseline
 baseline() {
-    run_tmux baseline_dnscrypt_proxy
     run_tmux baseline_sudo
     run_tmux baseline_ssh
     run_tmux baseline_mailrelay
     run_tmux baseline_ntp
     run_tmux baseline_atop
-    run_tmux baseline_letsencrypt
     wait_tmux
+    run baseline_letsencrypt
+    run baseline_dnscrypt_proxy
     run baseline_wireguard_mesh
-    wait_tmux
     run baseline_fail2ban
     run baseline_shorewall
 }
