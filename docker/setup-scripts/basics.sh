@@ -35,7 +35,7 @@ PS1="\e[92mc\e[93ma\e[91mk\e[94me\e[0m $(__git_ps1 %s) "
 promptFunc() {
     branch=$(git branch 2>/dev/null | grep '^*' | colrm 1 2)
     if [ ! $branch ]; then
-        PS1="\[$(tput bold)\]\[\033[38;5;39m\]\u\[$(tput sgr0)\]\[\033[38;5;15m\]@\[\033[38;5;82m\]cake\[$(tput sgr0)\] \[\033[38;5;226m\]\w\[$(tput sgr0)\]\[\033[38;5;15m\] \\$ \[$(tput sgr>
+        PS1="\[$(tput bold)\]\[\033[38;5;39m\]\u\[$(tput sgr0)\]\[\033[38;5;15m\]@\[\033[38;5;82m\]cake\[$(tput sgr0)\] \[\033[38;5;226m\]\w\[$(tput sgr0)\]\[\033[38;5;15m\] \\$ \[$(tput sgr0)\]"
     else
         PS1="\e[92mc\e[93ma\e[91mk\e[94me\e[0m $(__git_ps1 %s) "
     fi
