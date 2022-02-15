@@ -23,10 +23,10 @@ cat << EOF >> /root/.bashrc
 PS1="\[$(tput bold)\]\[\033[38;5;39m\]\u\[$(tput sgr0)\]\[\033[38;5;15m\]@\[\033[38;5;82m\]cake\[$(tput sgr0)\] \[\033[38;5;226m\]\w\[$(tput sgr0)\]\[\033[38;5;15m\] \\$ \[$(tput sgr0)\]"
 EOF
 
-cat << EOF > /home/ansible/.bashrc
+cat << EOF >> /home/ansible/.bashrc
 cd /home/ansible/playbook
-source "$HOME/.cargo/env"
-source "$HOME/.virtualenvs/playbook/bin/activate"
+source "/home/ansible/.cargo/env"
+source "/home/ansible/.virtualenvs/playbook/bin/activate"
 source /etc/bash_completion.d/git-prompt
 export GIT_PS1_SHOWCOLORHINTS=1
 export GIT_PS1_SHOWDIRTYSTATE=1
