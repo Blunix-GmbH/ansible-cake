@@ -20,7 +20,7 @@ echo '%sudo ALL = (ALL) NOPASSWD: ALL' >> /etc/sudoers
 
 # Setup nice colors for bash
 cat << EOF >> /root/.bashrc
-PS1="\[$(tput bold)\]\[\033[38;5;39m\]\u\[$(tput sgr0)\]\[\033[38;5;15m\]@\[\033[38;5;82m\]cake\[$(tput sgr0)\] \[\033[38;5;226m\]\w\[$(tput sgr0)\]\[\033[38;5;15m\] \\$ \[$(tput sgr0)\]"
+PS1="\[\$(tput bold)\]\[\033[38;5;39m\]\u\[\$(tput sgr0)\]\[\033[38;5;15m\]@\[\033[38;5;82m\]cake\[\$(tput sgr0)\] \[\033[38;5;226m\]\w\[\$(tput sgr0)\]\[\033[38;5;15m\] \\\$ \[\$(tput sgr0)\]"
 EOF
 
 cat << EOF >> /home/ansible/.bashrc
@@ -30,14 +30,14 @@ source "/home/ansible/.virtualenvs/playbook/bin/activate"
 source /etc/bash_completion.d/git-prompt
 export GIT_PS1_SHOWCOLORHINTS=1
 export GIT_PS1_SHOWDIRTYSTATE=1
-PS1="\e[92mc\e[93ma\e[91mk\e[94me\e[0m $(__git_ps1 %s) "
+PS1="\e[92mc\e[93ma\e[91mk\e[94me\e[0m \$(__git_ps1 %s) "
 
 promptFunc() {
-    branch=$(git branch 2>/dev/null | grep '^*' | colrm 1 2)
-    if [ ! $branch ]; then
-        PS1="\[$(tput bold)\]\[\033[38;5;39m\]\u\[$(tput sgr0)\]\[\033[38;5;15m\]@\[\033[38;5;82m\]cake\[$(tput sgr0)\] \[\033[38;5;226m\]\w\[$(tput sgr0)\]\[\033[38;5;15m\] \\$ \[$(tput sgr0)\]"
+    branch=\$(git branch 2>/dev/null | grep '^*' | colrm 1 2)
+    if [ ! \$branch ]; then
+        PS1="\[\$(tput bold)\]\[\033[38;5;39m\]\u\[\$(tput sgr0)\]\[\033[38;5;15m\]@\[\033[38;5;82m\]cake\[\$(tput sgr0)\] \[\033[38;5;226m\]\w\[\$(tput sgr0)\]\[\033[38;5;15m\] \\\$ \[\$(tput sgr0)\]"
     else
-        PS1="\e[92mc\e[93ma\e[91mk\e[94me\e[0m $(__git_ps1 %s) "
+        PS1="\e[92mc\e[93ma\e[91mk\e[94me\e[0m \$(__git_ps1 %s) "
     fi
 }
 
