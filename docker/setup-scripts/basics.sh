@@ -32,8 +32,8 @@ export GIT_PS1_SHOWCOLORHINTS=1
 export GIT_PS1_SHOWDIRTYSTATE=1
 
 prompt_function() {
-    branch=$(git branch 2>/dev/null | grep '^*' | colrm 1 2)
-    current_directory=$(pwd)
+    branch=\$(git branch 2>/dev/null | grep '^*' | colrm 1 2)
+    current_directory=\$(pwd)
     if [ \$branch ] && [[ "\$current_directory" == "/home/ansible/playbook" ]]; then
         PS1="\e[92mc\e[93ma\e[91mk\e[94me\e[0m \$(__git_ps1 %s) "
     elif [ \$branch ] && [[ "\$current_directory" != "/home/ansible/playbook" ]]; then
