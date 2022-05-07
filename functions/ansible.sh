@@ -126,9 +126,9 @@ util_server_graylog() {        ansible-playbook plays/util/server/graylog/main.y
 util_server() {
     run util_server_wireguard
     run util_server_gitlab
-    run util_server_prometheus
     run util_server_borgbackup
     run util_server_graylog
+    run util_server_prometheus
 }
 
 

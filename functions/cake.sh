@@ -28,6 +28,7 @@ cake ssh <host-string> [user] [vpn/pub]   $(tput setaf 7)SSH to a host matching 
                                           $(tput setaf 7)Default user: root, default connection: vpn$(tput sgr0)
 cake pwgen <name>                         $(tput setaf 7)Generate a random password and save it in pass as <name>$(tput sgr0)
 cake log [grep-string]                    $(tput setaf 7)Browse and view changelog files. Use [grep-string] to limit logfile names matching it$(tput sgr0)
+cake update_roles                         $(tput setaf 7)ansible-galaxy update roles$(tput sgr0)
 
 
 $(tput setaf 2)## ANSIBLE / TERRAFORM EXAMPLES ##$(tput sgr0)
@@ -74,6 +75,9 @@ cake log
 
 $(tput setaf 7)# Grep changelog files for a specific string$(tput sgr0)
 cake log letsencrypt
+
+$(tput setaf 7)# ansible-galaxy update roles$(tput sgr0)
+cake roles
 "
 }
 
@@ -188,13 +192,22 @@ wait_tmux() {
 
 
 # Helper functions
+cake_setup() {
+    test -f /home/ansible/playbook/.env.user || cp -v /home/ansible/playbook/.env.user.example /home/ansible/playbook/.env.user
+    nano /home/ansible/playbook/.env.user
+    source /home/ansible/playbook/ansible-cake/functions/ansible.sh
+    gpg_import_public_keys
+    .git/hooks/post-pull
+}
+
 cake_ssh() {
     ssh_host=$2
     ssh_user=${3:-$cake_ssh_username}
     ssh_connection_keyword=${4:-vpn}
     # Check if no arguments
     if test -z $ssh_host; then
-        echo "$cake_prompt: Usage: cake ssh <host> <connection_type> <user>"
+        echo "$cake_prompt: Usage:   cake ssh <host> <user> <connection_type>"
+        echo "$cake_prompt: Example: cake ssh backup root pub"
         return 1
     fi
     # Check if host exists
@@ -247,10 +260,16 @@ cake_log() {
     less --raw-control-chars /home/ansible/playbook/changelog/$changelog_file_to_view
 }
 
-cake_setup() {
-    test -f /home/ansible/playbook/.env.user || cp -v /home/ansible/playbook/.env.user.example /home/ansible/playbook/.env.user
-    nano /home/ansible/playbook/.env.user
-    source /home/ansible/playbook/ansible-cake/functions/ansible.sh
-    gpg_import_public_keys
-    .git/hooks/post-pull
+cake_roles() {
+    roles_arguments=$@
+    if [[ "$roles_arguments" =~ "-r" ]]; then
+        echo "$cake_prompt removing /usr/local/src/ansible-roles/*"
+        rm -rf /usr/local/src/ansible-roles/*
+    fi
+    if [[ "$roles_arguments" =~ "-u" ]]; then
+        echo "$cake_prompt downloading /usr/local/src/ansible-requirements.yml"
+        sudo wget -O /usr/local/src/ansible-requirements.yml https://git.blunix.com/ansible-playbooks/requirements.yml/-/raw/master/requirements.yml
+    fi
+    echo "$cake_prompt ansible-galaxy install"
+    ansible-galaxy install --ignore-errors -r /usr/local/src/ansible-requirements.yml
 }

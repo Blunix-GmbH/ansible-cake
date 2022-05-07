@@ -124,6 +124,10 @@ while [[ $# -gt 0 ]]; do
             HELP="True"
             shift
             ;;
+        setup)
+            cake_setup
+            exit $?
+            ;;
         ssh)
             cake_ssh $original_args
             exit $?
@@ -136,8 +140,8 @@ while [[ $# -gt 0 ]]; do
             cake_log $original_args
             exit $?
             ;;
-        setup)
-            cake_setup
+        roles)
+            cake_roles $original_args
             exit $?
             ;;
         *)
