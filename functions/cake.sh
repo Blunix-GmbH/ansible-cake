@@ -28,7 +28,7 @@ cake ssh <host-string> [user] [vpn/pub]   $(tput setaf 7)SSH to a host matching 
                                           $(tput setaf 7)Default user: root, default connection: vpn$(tput sgr0)
 cake pwgen <name>                         $(tput setaf 7)Generate a random password and save it in pass as <name>$(tput sgr0)
 cake log [grep-string]                    $(tput setaf 7)Browse and view changelog files. Use [grep-string] to limit logfile names matching it$(tput sgr0)
-cake update_roles                         $(tput setaf 7)ansible-galaxy update roles$(tput sgr0)
+cake roles [-u|-r]                        $(tput setaf 7)ansible-galaxy update roles (-u to update /usr/local/src/requirements.yml, -r to remove .imported_roles)$(tput sgr0)
 
 
 $(tput setaf 2)## ANSIBLE / TERRAFORM EXAMPLES ##$(tput sgr0)
