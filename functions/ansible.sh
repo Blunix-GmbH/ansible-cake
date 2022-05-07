@@ -138,6 +138,12 @@ util_client_borgbackup() {    ansible-playbook plays/util/client/borgbackup.yml 
 util_client_gitlab_runner() { ansible-playbook plays/util/client/gitlab-runner.yml $CAKE_ARGS; }
 util_client_graylog() {       ansible-playbook plays/util/client/graylog.yml $CAKE_ARGS; }
 util_client_prometheus() {    ansible-playbook plays/util/client/prometheus.yml $CAKE_ARGS; }
+util_client_prometheus_print_priorities() {
+    grep -r system_priority inventory/ | \
+        sed -e 's@inventory/.*_vars/@@g' -e 's/:prometheus_exporter_node_textfile_system_priority: "/ /g' -e 's/"//g' -e 's/.yml//g' \
+        | column -t \
+        | tac
+}
 
 util_client() {
     run util_client_borgbackup
