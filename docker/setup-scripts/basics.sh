@@ -35,11 +35,11 @@ prompt_function() {
     branch=\$(git branch 2>/dev/null | grep '^*' | colrm 1 2)
     current_directory=\$(pwd)
     if [ \$branch ] && [[ "\$current_directory" == "/home/ansible/playbook" ]]; then
-        PS1="\e[92mc\e[93ma\e[91mk\e[94me\e[0m \$(__git_ps1 %s) "
+        PS1="\e[92mC\e[93mA\e[91mK\e[94mE\e[0m \$(__git_ps1 %s) "
     elif [ \$branch ] && [[ "\$current_directory" != "/home/ansible/playbook" ]]; then
-        PS1="\e[92mc\e[93ma\e[91mk\e[94me\e[0m \[\033[38;5;226m\]\w\e[0m \$(__git_ps1 %s) "
+        PS1="\e[92mC\e[93mA\e[91mK\e[94mE\e[0m \[\033[38;5;226m\]\w\e[0m \$(__git_ps1 %s) "
     else
-        PS1="\e[92mc\e[93ma\e[91mk\e[94me\e[0m \[\033[38;5;226m\]\w\[\$(tput sgr0)\]\[\033[38;5;15m\] \\$ \[\$(tput sgr0)\]"
+        PS1="\e[92mC\e[93mA\e[91mK\e[94mE\e[0m \[\033[38;5;226m\]\w\[\$(tput sgr0)\]\[\033[38;5;15m\] \\$ \[\$(tput sgr0)\]"
     fi
 }
 
