@@ -1,0 +1,10 @@
+# pip requirements for this playbook for use inside ansible-cake
+
+ansible
+ansible-lint
+python-gnupg
+pur
+yamllint
+molecule
+molecule-vagrant
+python-gitlab

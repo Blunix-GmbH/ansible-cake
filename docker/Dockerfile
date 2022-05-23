@@ -5,47 +5,51 @@ LABEL maintainer="Blunix GmbH riot/element chat: @blunix:matrix.org"
 
 
 
-# Copy ansible-cake/docker directory from the playbook root
-RUN mkdir -p /usr/local/src/ansible-cake/docker/setup-scripts
-
-
 # Copy and run setup scripts
-#RUN --mount=type=ssh /bin/my-command
-COPY ansible-cake/docker/setup-scripts/basics.sh /usr/local/src/ansible-cake/docker/setup-scripts/basics.sh
-RUN /usr/local/src/ansible-cake/docker/setup-scripts/basics.sh
+# RUN --mount=type=ssh /bin/my-command
 
-COPY ansible-cake/docker/setup-scripts/apt-packages.sh /usr/local/src/ansible-cake/docker/setup-scripts/apt-packages.sh
-RUN /usr/local/src/ansible-cake/docker/setup-scripts/apt-packages.sh
+RUN  mkdir -vp /usr/local/src/ansible-cake/docker/setup-scripts
+COPY docker/setup-scripts/basics.sh /usr/local/src/ansible-cake/docker/setup-scripts/basics.sh
+RUN  /usr/local/src/ansible-cake/docker/setup-scripts/basics.sh
 
-COPY ansible-cake/docker/setup-scripts/gpg-tui.sh /usr/local/src/ansible-cake/docker/setup-scripts/gpg-tui.sh
+COPY docker/setup-scripts/apt-packages.sh /usr/local/src/ansible-cake/docker/setup-scripts/apt-packages.sh
+RUN  /usr/local/src/ansible-cake/docker/setup-scripts/apt-packages.sh
+
+COPY docker/setup-scripts/gpg-tui.sh /usr/local/src/ansible-cake/docker/setup-scripts/gpg-tui.sh
 RUN /usr/local/src/ansible-cake/docker/setup-scripts/gpg-tui.sh
 
-COPY ansible-cake/docker/setup-scripts/terraform.sh /usr/local/src/ansible-cake/docker/setup-scripts/terraform.sh
+COPY docker/setup-scripts/terraform.sh /usr/local/src/ansible-cake/docker/setup-scripts/terraform.sh
 RUN /usr/local/src/ansible-cake/docker/setup-scripts/terraform.sh
 
-COPY ansible-cake/docker/setup-scripts/pip-packages.sh /usr/local/src/ansible-cake/docker/setup-scripts/pip-packages.sh
+COPY docker/setup-scripts/pip-packages.sh /usr/local/src/ansible-cake/docker/setup-scripts/pip-packages.sh
 COPY requirements.txt /usr/local/src/playbook-requirements.txt
 RUN /usr/local/src/ansible-cake/docker/setup-scripts/pip-packages.sh
 
-COPY ansible-cake/docker/setup-scripts/dynamic-inventory-password-store.sh /usr/local/src/ansible-cake/docker/setup-scripts/dynamic-inventory-password-store.sh
+COPY docker/setup-scripts/dynamic-inventory-password-store.sh /usr/local/src/ansible-cake/docker/setup-scripts/dynamic-inventory-password-store.sh
 RUN /usr/local/src/ansible-cake/docker/setup-scripts/dynamic-inventory-password-store.sh
 
-COPY ansible-cake/docker/setup-scripts/ansible-roles.sh /usr/local/src/ansible-cake/docker/setup-scripts/ansible-roles.sh
+COPY docker/setup-scripts/ansible-roles.sh /usr/local/src/ansible-cake/docker/setup-scripts/ansible-roles.sh
 RUN /usr/local/src/ansible-cake/docker/setup-scripts/ansible-roles.sh
 
-COPY ansible-cake/docker/setup-scripts/browser.sh /usr/local/src/ansible-cake/docker/setup-scripts/browser.sh
+COPY docker/setup-scripts/browser.sh /usr/local/src/ansible-cake/docker/setup-scripts/browser.sh
 RUN /usr/local/src/ansible-cake/docker/setup-scripts/browser.sh
 
-COPY ansible-cake/docker/setup-scripts/finalize.sh /usr/local/src/ansible-cake/docker/setup-scripts/finalize.sh
+COPY docker/setup-scripts/finalize.sh /usr/local/src/ansible-cake/docker/setup-scripts/finalize.sh
 RUN /usr/local/src/ansible-cake/docker/setup-scripts/finalize.sh
+
+COPY ansible-cake /usr/local/bin/cake
+RUN  mkdir -vp /usr/local/src/ansible-cake/functions
+COPY functions/* /usr/local/src/ansible-cake/functions/
+RUN  chown -v root:root /usr/local/bin/cake /usr/local/src/ansible-cake
+RUN  chmod -vR 755 /usr/local/bin/cake /usr/local/src/ansible-cake
 
 # Fix for OSX ssh-agent
 # Ref https://github.com/drud/ddev/blob/master/containers/ddev-ssh-agent/Dockerfile
-RUN mkdir /tmp/.ssh-agent && chmod 777 /tmp/.ssh-agent
+RUN mkdir -vp /tmp/.ssh-agent && chmod -v 777 /tmp/.ssh-agent
 
 
 # Define entrypoint script
 ENV DISPLAY :0
-COPY ansible-cake/docker/entrypoint.sh /usr/local/src/ansible-cake/docker/entrypoint.sh
+COPY docker/entrypoint.sh /usr/local/src/ansible-cake/docker/entrypoint.sh
 USER ansible
 ENTRYPOINT ["/usr/local/src/ansible-cake/docker/entrypoint.sh"]

@@ -27,7 +27,7 @@ cake_prompt="$(echo -e '\e[92mc\e[93ma\e[91mk\e[94me\e[0m')" # for dark theme
 # cake_prompt="$(echo -e '\e[32mc\e[33ma\e[31mk\e[34me\e[0m')" # for light theme
 # cake_prompt="$(echo cake)" # no colors
 # no need to modify the following in most cases
-cake_script_path=/home/ansible/playbook/ansible-cake
+cake_script_path=/usr/local/src/ansible-cake
 current_date=$(date --universal "+%Y-%m-%d")
 current_time=$(date --universal "+%H-%M-%S")
 playbook_dir=/home/ansible/playbook

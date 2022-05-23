@@ -13,10 +13,6 @@ sudo -u ansible ln -v -s /usr/local/src/inventory-password-store /home/ansible/p
 rm -f /home/ansible/playbook/.imported_roles
 sudo -u ansible ln -v -s /usr/local/src/ansible-roles /home/ansible/playbook/.imported_roles
 
-# Link cake
-rm -f /usr/local/bin/cake
-sudo ln -v -s /home/ansible/playbook/ansible-cake/ansible-cake /usr/local/bin/cake
-
 # Copy git hooks
 sudo -u ansible cp -f -v /home/ansible/playbook/.githooks/* /home/ansible/playbook/.git/hooks/
 
@@ -38,6 +34,14 @@ if [[ "$osx" == "true" ]]; then
    mkdir -p /tmp/.gpg-agent
    socat UNIX-LISTEN:$HOME/.gnupg/S.gpg-agent.extra,perm=0666,fork UNIX-CONNECT:home/ansible/.gnupg/S.gpg-agent &
 fi
+
+# Install custom pip packages
+test -f /home/ansible/playbook/requirements.txt && \
+    sudo su -l ansible -c "source /home/ansible/.virtualenvs/playbook/bin/activate 1>/dev/null; pip3 install -r /home/ansible/playbook/requirements.txt"
+# Install custom ansible roles
+test -f /home/ansible/playbook/requirements.yml && \
+    sudo su -l ansible -c "source /home/ansible/.virtualenvs/playbook/bin/activate; \
+        ansible-galaxy install --role-file /home/ansible/playbook/requirements.yml --roles-path /usr/local/src/ansible-roles --ignore-errors"
 
 # Run cake
 sudo -u ansible /usr/local/bin/cake

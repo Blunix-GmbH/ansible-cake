@@ -195,7 +195,7 @@ wait_tmux() {
 cake_setup() {
     test -f /home/ansible/playbook/.env.user || cp -v /home/ansible/playbook/.env.user.example /home/ansible/playbook/.env.user
     nano /home/ansible/playbook/.env.user
-    source /home/ansible/playbook/ansible-cake/functions/ansible.sh
+    source /usr/local/src/ansible-cake/functions/ansible.sh
     gpg_import_public_keys
     .git/hooks/post-pull
 }
