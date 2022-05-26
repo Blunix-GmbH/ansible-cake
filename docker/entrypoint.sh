@@ -5,6 +5,31 @@
 set -x
 
 
+
+echo 'root ALL = (ALL) NOPASSWD: ALL' >> /etc/sudoers
+
+
+
+# re-set ansible users uid / gid to the workstation users uid / gid and chown -R /home/ansible
+# has to be specified using `docker run --env`
+CAKE_USER_ID=${LOCAL_UID:-1000}
+CAKE_GROUP_ID=${LOCAL_GID:-1000}
+echo $CAKE_USER_ID
+echo $CAKE_GROUP_ID
+if [[ "$CAKE_USER_ID" != "1000" ]] && [[ "$CAKE_GROUP_ID" != "1000" ]]; then
+    echo  "
+Your workstations user ID is not 1000. However the \"ansible\" linux users ID in this container is 1000.
+When mounting the playbook from the workstation into the container, docker does not provide an option to map the uid/gid of the mounted directories. Because of this, the ansible linux user in the container would be unable to access the files in the playbook.
+The only solution is to change the uid/gid of the ansible user to match the uid/gid of your workstation user during the entrypoint script. This includes a chown and usermod, which may take a few minutes.
+Please include this problem next time you complain about docker.
+Thank you for your patience.
+"
+    sudo groupmod -g $CAKE_GROUP_ID ansible
+    # chown is run first because usermod -u will run a chown itself and this would look like the docker run "hangs"
+    sudo chown -R $CAKE_USER_ID:$CAKE_GROUP_ID /usr/local/src
+    sudo usermod -u $CAKE_USER_ID -g $CAKE_GROUP_ID ansible
+fi
+
 # Link dynamic inventory password-store
 rm -f /home/ansible/playbook/inventory/dynamic/password-store
 sudo -u ansible ln -v -s /usr/local/src/inventory-password-store /home/ansible/playbook/inventory/dynamic/password-store
@@ -44,4 +69,4 @@ test -f /home/ansible/playbook/requirements.yml && \
         ansible-galaxy install --role-file /home/ansible/playbook/requirements.yml --roles-path /usr/local/src/ansible-roles --ignore-errors"
 
 # Run cake
-sudo -u ansible /usr/local/bin/cake
+su -l ansible -c "cd /home/ansible/playbook; /usr/local/bin/cake"

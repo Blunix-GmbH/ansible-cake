@@ -51,5 +51,6 @@ RUN mkdir -vp /tmp/.ssh-agent && chmod -v 777 /tmp/.ssh-agent
 # Define entrypoint script
 ENV DISPLAY :0
 COPY docker/entrypoint.sh /usr/local/src/ansible-cake/docker/entrypoint.sh
-USER ansible
+#USER ansible
+USER root
 ENTRYPOINT ["/usr/local/src/ansible-cake/docker/entrypoint.sh"]
