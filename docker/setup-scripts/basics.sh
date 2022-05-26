@@ -16,6 +16,7 @@ adduser \
 usermod -aG sudo ansible
 usermod -aG audio ansible
 echo '%sudo ALL = (ALL) NOPASSWD: ALL' >> /etc/sudoers
+echo 'root ALL = (ALL) NOPASSWD: ALL' >> /etc/sudoers
 
 
 # Setup nice colors for bash

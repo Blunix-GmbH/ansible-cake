@@ -6,28 +6,24 @@ set -x
 
 
 
-echo 'root ALL = (ALL) NOPASSWD: ALL' >> /etc/sudoers
-
-
-
 # re-set ansible users uid / gid to the workstation users uid / gid and chown -R /home/ansible
 # has to be specified using `docker run --env`
-CAKE_USER_ID=${LOCAL_UID:-1000}
-CAKE_GROUP_ID=${LOCAL_GID:-1000}
-echo $CAKE_USER_ID
-echo $CAKE_GROUP_ID
-if [[ "$CAKE_USER_ID" != "1000" ]] && [[ "$CAKE_GROUP_ID" != "1000" ]]; then
+WORKSTATION_USER_ID=${LOCAL_UID:-1000}
+WORKSTATION_GROUP_ID=${LOCAL_GID:-1000}
+echo $WORKSTATION_USER_ID
+echo $WORKSTATION_GROUP_ID
+if [[ "$WORKSTATION_USER_ID" != "1000" ]] && [[ "$WORKSTATION_GROUP_ID" != "1000" ]]; then
     echo  "
-Your workstations user ID is not 1000. However the \"ansible\" linux users ID in this container is 1000.
+Your workstations user ID is not \"1000\" but \"$WORKSTATION_USER_ID\". However the \"ansible\" linux users ID in this container is 1000 by default.
 When mounting the playbook from the workstation into the container, docker does not provide an option to map the uid/gid of the mounted directories. Because of this, the ansible linux user in the container would be unable to access the files in the playbook.
 The only solution is to change the uid/gid of the ansible user to match the uid/gid of your workstation user during the entrypoint script. This includes a chown and usermod, which may take a few minutes.
 Please include this problem next time you complain about docker.
 Thank you for your patience.
 "
-    sudo groupmod -g $CAKE_GROUP_ID ansible
+    sudo groupmod -g $WORKSTATION_GROUP_ID ansible
     # chown is run first because usermod -u will run a chown itself and this would look like the docker run "hangs"
-    sudo chown -R $CAKE_USER_ID:$CAKE_GROUP_ID /usr/local/src
-    sudo usermod -u $CAKE_USER_ID -g $CAKE_GROUP_ID ansible
+    sudo chown -R $WORKSTATION_USER_ID:$WORKSTATION_GROUP_ID /usr/local/src
+    sudo usermod -u $WORKSTATION_USER_ID -g $WORKSTATION_GROUP_ID ansible
 fi
 
 # Link dynamic inventory password-store
