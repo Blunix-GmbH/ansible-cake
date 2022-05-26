@@ -1,12 +1,12 @@
 ## GPG
 gpg_import_public_keys() {
     for gpg_key in `ls /home/ansible/playbook/.pass/gpg-keys/`; do
-        echo "$cake_prompt Importing gpg public key: $gpg_key"
+        cake_log_message info "Importing gpg public key: $gpg_key"
         gpg2 --import /home/ansible/playbook/.pass/gpg-keys/$gpg_key
         gpg_key_name="$(echo $gpg_key | sed 's/.asc//g')"
         if ! gpg2 --list-keys $gpg_key_name | grep ultimate >/dev/null 2>&1; then
-            echo "$cake_prompt You need to turst this key: $gpg_key"
-            echo "$cake_prompt Enter:   5 - y - quit"
+            cake_log_message info "You need to turst this key: $gpg_key"
+            cake_log_message info "Enter:   5 - y - quit"
             read -p "$cake_prompt Press enter to continue " wait_to_press_enter
             gpg2 --edit-key $gpg_key_name trust
         fi
@@ -27,18 +27,18 @@ gpg_git_secret_reencrypt() {
     for should_know_user in "$should_know_users"; do
         # user already knows
         if [[ "$should_know_user" == *"$do_know_users"* ]]; then
-            echo "$cake_prompt User exists $should_know_user"
+            cake_log_message info "User exists: $should_know_user"
             continue
         # user has to be added
         else
-            echo "$cake_prompt Adding user $should_know_user"
+            cake_log_message info "Adding user $should_know_user"
             git secret tell "$should_know_user"
         fi
     done
     # users to be removed
     for do_know_user in "$do_know_users"; do
         if [[ "$do_know_user" != *"should_know_users"* ]]; then
-            echo "$cake_prompt Removing user $should_know_user"
+            cake_log_message info "Removing user $should_know_user"
             git secret killperson "$do_know_user"
         fi
     done
@@ -58,6 +58,7 @@ provisioning_python() {                 ansible-playbook plays/provisioning/pyth
 provisioning_cloud_provider_hetzner() { ansible-playbook plays/provisioning/cloud-provider/hetzner.yml $CAKE_ARGS; }
 provisioning_cloud_provider_ionos() {   ansible-playbook plays/provisioning/cloud-provider/ionos.yml $CAKE_ARGS; }
 provisioning_cloud_provider_sys11() {   ansible-playbook plays/provisioning/cloud-provider/sys11.yml $CAKE_ARGS; }
+provisioning_cloud_provider_aws() {     ansible-playbook plays/provisioning/cloud-provider/aws.yml $CAKE_ARGS; }
 provisioning_apt() {                    ansible-playbook plays/provisioning/apt.yml $CAKE_ARGS; }
 provisioning_partition() {              ansible-playbook plays/provisioning/partition.yml $CAKE_ARGS; }
 provisioning_hostname() {               ansible-playbook plays/provisioning/hostname.yml $CAKE_ARGS; }
@@ -74,9 +75,10 @@ provisioning_reboot() {        ansible all $CAKE_ARGS -m shell -a '/sbin/shutdow
 provisioning() {
     run provisioning_accept_ssh
     run provisioning_python
-    run provisioning_cloud_provider_sys11
-    run provisioning_cloud_provider_profitbricks
     run provisioning_cloud_provider_hetzner
+    run provisioning_cloud_provider_profitbricks
+    run provisioning_cloud_provider_aws
+    run provisioning_cloud_provider_sys11
     run provisioning_apt
     run provisioning_partition
     run provisioning_hostname
@@ -88,7 +90,7 @@ provisioning() {
 
 
 ## BASELINE
-baseline_dnscrypt_proxy() { ansible-playbook plays/baseline/dnscrypt-proxy.yml $$INVENTORY $CHECK $VERBOSE; }
+baseline_dnscrypt_proxy() { ansible-playbook plays/baseline/dnscrypt-proxy.yml $INVENTORY $CHECK $VERBOSE; }
 baseline_sudo() {           ansible-playbook plays/baseline/sudo.yml $CAKE_ARGS; }
 baseline_ssh() {            ansible-playbook plays/baseline/ssh.yml $CAKE_ARGS; }
 baseline_mailrelay() {      ansible-playbook plays/baseline/mailrelay.yml $CAKE_ARGS; }
@@ -122,6 +124,7 @@ util_server_gitlab() {         ansible-playbook plays/util/server/gitlab.yml $CA
 util_server_borgbackup() {     ansible-playbook plays/util/server/borgbackup.yml $CAKE_ARGS; }
 util_server_prometheus() {     ansible-playbook plays/util/server/prometheus/main.yml $CAKE_ARGS; }
 util_server_graylog() {        ansible-playbook plays/util/server/graylog/main.yml $CAKE_ARGS; }
+util_server_deploy() {         ansible-playbook plays/util/server/deploy.yml $CAKE_ARGS; }
 
 util_server() {
     run util_server_wireguard

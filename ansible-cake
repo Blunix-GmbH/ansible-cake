@@ -18,14 +18,18 @@ original_args="$@"
 
 
 ## VARIABLES
+
 # Source personal vairables
 source /home/ansible/playbook/.env.user
+
 # username for changelog
 cake_username=${cake_username:-anonymous.user}
+
 # cake prompt color scheme
-cake_prompt="$(echo -e '\e[92mc\e[93ma\e[91mk\e[94me\e[0m')" # for dark theme
+cake_prompt="$(echo -e '\e[92mc\e[93ma\e[91mk\e[94me\e[0m')"   # for dark theme
 # cake_prompt="$(echo -e '\e[32mc\e[33ma\e[31mk\e[34me\e[0m')" # for light theme
-# cake_prompt="$(echo cake)" # no colors
+# cake_prompt="$(echo cake)"                                   # no colors
+
 # no need to modify the following in most cases
 cake_script_path=/usr/local/src/ansible-cake
 current_date=$(date --universal "+%Y-%m-%d")
@@ -36,6 +40,28 @@ changelog_dir=${playbook_dir}/changelog/${current_date}
 virtualenv_source_path="/home/ansible/.virtualenvs/playbook/bin/activate"
 # source virtualenv variables
 source $virtualenv_source_path
+
+
+
+## LOG FUNCTION
+cake_log_message() {
+    level=$1
+    message=$2
+    if [[ "$level" == "clear" ]]; then
+        echo "$cake_prompt $message"
+    elif [[ "$level" == "debug" ]]; then
+        echo "$cake_prompt ${yellow_color}DEBUG${clear_color} $message"
+    elif [[ "$level" == "info" ]]; then
+        echo "$cake_prompt ${green_color}INFO${clear_color} $message"
+    elif [[ "$level" == "warn" ]] || [[ "$level" == "warning" ]]; then
+        echo "$cake_prompt ${purple_color}WARN${clear_color} $message"
+    elif [[ "$level" == "error" ]]; then
+        echo "$cake_prompt ${red_color}ERROR{clear_color} $message"
+    else
+        echo "$cake_prompt ${red_color}UNKNOWN{clear_color} Undefined log level provided: $level."
+        echo "$cake_prompt ${red_color}UNKNOWN{clear_color} Provided log message: $message"
+    fi
+}
 
 
 ## ENFORCE TMUX
@@ -55,7 +81,7 @@ fi
 source_file() {
   source_filename=$1
   if ! test -f $cake_script_path/$source_filename; then
-      echo "$cake_prompt ERROR unable to source \"$cake_script_path/$source_filename\", aborting!"
+      cake_log_message error "Unable to source \"$cake_script_path/$source_filename\", aborting!"
       exit 1
   else
       source $cake_script_path/$source_filename
@@ -146,8 +172,9 @@ while [[ $# -gt 0 ]]; do
             ;;
         *)
             POSITIONAL+=("$1")
-            echo "$cake_prompt ERROR No such argument, aborting!"
-            usage; exit 1
+            cake_log_message error "No such argument, aborting!"
+            usage
+            exit 1
     esac
 done
 set -- "${POSITIONAL[@]}"
@@ -164,7 +191,7 @@ elif test -z "$original_args"; then
     usage; exit 1
 # check if arguments are complete
 elif test -z "$FUNCTION_RAW" && test -z "$SEARCH" && test -z "$LIST"; then
-    echo "$cake_prompt ERROR Missing -f or -s or -l argument, aborting!"
+    cake_log_message error "Missing -f or -s or -l argument, aborting!"
     usage; exit 1
 fi
 
@@ -176,7 +203,7 @@ if [[ -z "$INVENTORY_RAW" ]]; then
     INVENTORY="-i inventory/hosts -i inventory/dynamic/password-store/inventory.py -i inventory/vpn"
 else
     if ! [[ -f "inventory/$INVENTORY_RAW" ]]; then
-        echo "$cake_prompt ERROR Given inventory file \"inventory/$INVENTORY_RAW\" does not exist, aborting!"
+        cake_log_message error "Given inventory file \"inventory/$INVENTORY_RAW\" does not exist, aborting!"
         exit 1
     else
         INVENTORY="-i inventory/hosts -i inventory/dynamic/password-store/inventory.py -i inventory/$INVENTORY_RAW"
@@ -192,7 +219,7 @@ source_file functions/ansible.sh
 if test -f cake.conf.sh; then
     source cake.conf.sh
 else
-    echo "$cake_prompt WARN no `pwd`/cake.conf.sh file found, skipping sourcing it"
+    cake_log_message warning "No `pwd`/cake.conf.sh file found, skipping sourcing it"
 fi
 
 # search for function
@@ -205,7 +232,7 @@ elif ! test -z "$LIST"; then
     exit 0
 # check if function is implemented
 elif ! declare -F "$FUNCTION" &>/dev/null; then
-    echo "$cake_prompt ERROR Given function \"$FUNCTION\" not found, searching for similar functions (use -s \"function\" to search)"
+    cake_log_message error "Given function \"$FUNCTION\" not found, searching for similar functions (use -s \"function\" to search)"
     search_function "$FUNCTION"
     exit 1
 # run function

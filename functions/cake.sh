@@ -85,7 +85,7 @@ cake roles
 # First run check
 cake_check_first_run() {
     if [[ "$git_username" == "EDITME" ]]; then
-        echo "$cake_prompt This seems to be the first time you run cake. Please run \`cake setup\` first, aborting!"
+        cake_log_message error "This seems to be the first time you run cake. Please run \`cake setup\` first, aborting!"
         exit 1
     fi
 
@@ -94,9 +94,9 @@ cake_check_first_run() {
 
 # list available functions
 list_functions() {
-    echo "$cake_prompt Listing functions in \"$cake_script_path/functions/ansible.sh\":"
+    cake_log_message info "Listing functions in \"$cake_script_path/functions/ansible.sh\":"
     cat $cake_script_path/functions/ansible.sh | grep '()' | grep -v cat | grep -v 'run()' | grep -v 'tmux()' | awk '{print $1}' | sed 's/()//g'
-    echo -e "\n$cake_prompt Listing functions in \"$playbook_dir/cake.conf.sh\":"
+    cake_log_message info "\nListing functions in \"$playbook_dir/cake.conf.sh\":"
     cat $playbook_dir/cake.conf.sh | grep '()' | grep -v cat | grep -v 'run()' | grep -v 'tmux()' | awk '{print $1}' | sed 's/()//g'
 }
 
@@ -120,7 +120,7 @@ execute() {
     while true; do
         # check how to run
         if [[ "$repeat_function" != "r" ]]; then
-            echo "$cake_prompt ${blue_color}FUNCTION${clear_color} $FUNCTION $INVENTORY $CHECK $LIMIT $TAGS $VERBOSE"
+            cake_log_message clear "${blue_color}FUNCTION${clear_color} $FUNCTION $INVENTORY $CHECK $LIMIT $TAGS $VERBOSE"
             # print function content to screen
             declare -fp $FUNCTION
             read -n 1 -p "$cake_prompt ${blue_color}EXEC${clear_color} $FUNCTION $INVENTORY $CHECK $LIMIT $TAGS $VERBOSE | [ENTER]run [anykey]end: " ask_run_function
@@ -129,11 +129,11 @@ execute() {
         if [[ "$ask_run_function" != "" ]]; then
             echo
             break
-        elif [[ "$ask_run_function" == "" ]]; then
+        elif [[ "$ask_run_function" == "" ]] || [[ "$ask_run_fucntion" == "y" ]]; then
             # log output if check is disabled
             if [[ "$CHECK" == "" ]]; then
                 changelog_file=${changelog_dir}/${current_time}_${cake_username}_${FUNCTION}.log
-                echo "$cake_prompt ${green_color}INFO${clear_color} saving output to changelog file: $changelog_file"
+                cake_log_message info "saving output to changelog file: $changelog_file"
                 # Ensure git hooks are present
                 cp -f /home/ansible/playbook/.githooks/{pre-commit,post-pull} /home/ansible/playbook/.git/hooks/
                 mkdir -p $changelog_dir
@@ -182,11 +182,11 @@ run_tmux() {
 # wait for other tmux panes to close
 wait_tmux() {
     tmux select-pane -t ansible-cake.0
-    echo "$cake_prompt Waiting for all other tmux panes to close"
+    cake_log_message info "Waiting for all other tmux panes to close"
     while [[ "$(tmux list-panes | wc -l)" -gt 1 ]]; do
         sleep 0.5
     done
-    echo "$cake_prompt All other tmux panes have closed, proceeding"
+    cake_log_message info "All other tmux panes have closed, proceeding"
 }
 
 
@@ -212,7 +212,8 @@ cake_ssh() {
     fi
     # Check if host exists
     if ! grep $ssh_host inventory/hosts >/dev/null 2>&1; then
-        echo "$cake_prompt ERROR: host \"$ssh_host\" is not defined in inventory/hosts, aborting!"
+        cake_log_message error "Host \"$ssh_host\" is not defined in inventory/hosts, aborting!"
+        exit 1
     fi
     # Check connection option
     if [[ "$ssh_connection_keyword" == "vpn" ]]; then
@@ -220,7 +221,7 @@ cake_ssh() {
     elif [[ "$ssh_connection_keyword" == "pub" ]]; then
         ssh_connection_name=nic_pub_ip
     else
-        echo "$cake_prompt ERROR: unknown connection option: \"ssh_connection_keyword\". Possible connection options: vpn, pub"
+        cake_log_message error "Unknown connection option: \"ssh_connection_keyword\". Possible connection options: vpn, pub"
         return 1
     fi
     # Check if user is defined
@@ -230,16 +231,16 @@ cake_ssh() {
     # Find IP
     ssh_ip=$(grep $ssh_host inventory/hosts | grep $ssh_connection_name | tr ' ' '\n' | grep $ssh_connection_name | cut -d '=' -f 2)
     # Connect
-    echo "$cake_prompt Executing: ssh ${ssh_user}@${ssh_ip}"
+    cake_log_message info "Executing: ssh ${ssh_user}@${ssh_ip}"
     ssh ${ssh_user}@${ssh_ip}
 }
 
 cake_pwgen() {
     if test -z $2; then
-        echo "$cake_prompt ERROR: Please specify the pass password name, aborting!"
+        cake_log_message error "Please specify the pass password name, aborting!"
         exit 1
     elif test -f /home/ansible/playbook/.pass/password-store/$2.gpg; then
-        echo "$cake_prompt ERROR: pass password file $2 already exists, aborting!"
+        cake_log_message error "pass password file $2 already exists, aborting!"
         exit 1
     fi
     random_pw_length=$(( ( RANDOM % 32 ) + 32 ))
@@ -263,13 +264,14 @@ cake_log() {
 cake_roles() {
     roles_arguments=$@
     if [[ "$roles_arguments" =~ "-r" ]]; then
-        echo "$cake_prompt removing /usr/local/src/ansible-roles/*"
+        cake_log_message info "Removing /usr/local/src/ansible-roles/*"
         rm -rf /usr/local/src/ansible-roles/*
     fi
     if [[ "$roles_arguments" =~ "-u" ]]; then
-        echo "$cake_prompt downloading /usr/local/src/ansible-requirements.yml"
+        cake_log_message info "Downloading /usr/local/src/ansible-requirements.yml"
         sudo wget -O /usr/local/src/ansible-requirements.yml https://git.blunix.com/ansible-playbooks/requirements.yml/-/raw/master/requirements.yml
     fi
-    echo "$cake_prompt ansible-galaxy install"
+    cake_log_message info "Running ansible-galaxy install"
     ansible-galaxy install --ignore-errors -r /usr/local/src/ansible-requirements.yml
+    test -f /home/ansible/playbook/requirements.yml && ansible-galaxy install --ignore-errors -r /home/ansible/playbook/requirements.yml
 }
