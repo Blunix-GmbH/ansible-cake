@@ -56,7 +56,7 @@ cake_log_message() {
     elif [[ "$level" == "warn" ]] || [[ "$level" == "warning" ]]; then
         echo "$cake_prompt ${purple_color}WARN${clear_color} $message"
     elif [[ "$level" == "error" ]]; then
-        echo "$cake_prompt ${red_color}ERROR{clear_color} $message"
+        echo "$cake_prompt ${red_color}ERROR${clear_color} $message"
     else
         echo "$cake_prompt ${red_color}UNKNOWN{clear_color} Undefined log level provided: $level."
         echo "$cake_prompt ${red_color}UNKNOWN{clear_color} Provided log message: $message"
