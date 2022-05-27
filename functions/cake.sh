@@ -78,6 +78,9 @@ cake log letsencrypt
 
 $(tput setaf 7)# ansible-galaxy update roles$(tput sgr0)
 cake roles
+
+$(tput setaf 7)# show ressource, monitoring and backup status of all hosts
+cake status
 "
 }
 
@@ -274,4 +277,8 @@ cake_roles() {
     cake_log_message info "Running ansible-galaxy install"
     ansible-galaxy install --ignore-errors -r /usr/local/src/ansible-requirements.yml
     test -f /home/ansible/playbook/requirements.yml && ansible-galaxy install --ignore-errors -r /home/ansible/playbook/requirements.yml
+}
+
+cake_status() {
+    /usr/local/bin/ansible-cake/scripts/prometheus-status.py
 }

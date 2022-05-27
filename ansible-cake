@@ -154,6 +154,10 @@ while [[ $# -gt 0 ]]; do
             cake_setup
             exit $?
             ;;
+        status)
+            cake_status
+            exit $?
+            ;;
         ssh)
             cake_ssh $original_args
             exit $?

@@ -29,6 +29,7 @@ fi
 # Link dynamic inventory password-store
 rm -f /home/ansible/playbook/inventory/dynamic/password-store
 sudo -u ansible ln -v -s /usr/local/src/inventory-password-store /home/ansible/playbook/inventory/dynamic/password-store
+sudo -u ansible mv -v /usr/local/src/inventory-password-store/compile-passwords.py /usr/local/bin/compile-passwords.py
 
 # Link .imported_roles
 rm -f /home/ansible/playbook/.imported_roles
