@@ -214,8 +214,8 @@ cake_ssh() {
         return 1
     fi
     # Check if host exists
-    if ! grep $ssh_host inventory/hosts >/dev/null 2>&1; then
-        cake_log_message error "Host \"$ssh_host\" is not defined in inventory/hosts, aborting!"
+    if ! grep $ssh_host /home/ansible/playbook/inventory/hosts >/dev/null 2>&1; then
+        cake_log_message error "Host \"$ssh_host\" is not defined in /home/ansible/playbook/inventory/hosts, aborting!"
         exit 1
     fi
     # Check connection option
@@ -232,7 +232,7 @@ cake_ssh() {
         ssh_user=root
     fi
     # Find IP
-    ssh_ip=$(grep $ssh_host inventory/hosts | grep $ssh_connection_name | tr ' ' '\n' | grep $ssh_connection_name | cut -d '=' -f 2)
+    ssh_ip=$(grep $ssh_host /home/ansible/playbook/inventory/hosts | grep $ssh_connection_name | tr ' ' '\n' | grep $ssh_connection_name | cut -d '=' -f 2)
     # Connect
     cake_log_message info "Executing: ssh ${ssh_user}@${ssh_ip}"
     ssh ${ssh_user}@${ssh_ip}
