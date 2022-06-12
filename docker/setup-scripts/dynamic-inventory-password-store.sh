@@ -14,3 +14,4 @@ ssh-keyscan git.blunix.com > /root/.ssh/known_hosts
 # Setup pass dynamic inventory
 git clone https://git.blunix.com/ansible-inventories/inventory-password-store.git /usr/local/src/inventory-password-store
 chown -R ansible:ansible /usr/local/src/inventory-password-store
+mv -v /usr/local/src/inventory-password-store/compile-passwords.py /usr/local/bin/compile-passwords.py

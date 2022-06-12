@@ -29,7 +29,6 @@ fi
 # Link dynamic inventory password-store
 rm -f /home/ansible/playbook/inventory/dynamic/password-store
 sudo -u ansible ln -v -s /usr/local/src/inventory-password-store /home/ansible/playbook/inventory/dynamic/password-store
-sudo -u ansible mv -v /usr/local/src/inventory-password-store/compile-passwords.py /usr/local/bin/compile-passwords.py
 
 # Link .imported_roles
 rm -f /home/ansible/playbook/.imported_roles
@@ -46,15 +45,17 @@ echo '127.0.0.1 ansible' | sudo tee -a /etc/hosts
 if [[ "$osx" == "true" ]]; then
    sudo apt-get -y install socat
 
-   mkdir -p /tmp/.ssh-agent
+   sudo -u ansible mkdir -p /tmp/.ssh-agent
    chmod 777 /tmp/.ssh-agent
+   chown -R ansible:ansible /tmp/.ssh-agent
    rm -f /tmp/.ssh-agent/socket /tmp/.ssh-agent/proxy-socket
-   socat UNIX-LISTEN:/tmp/.ssh-agent/proxy-socket,perm=0666,fork UNIX-CONNECT:/tmp/.ssh-agent/socket &
-   exec /usr/bin/ssh-agent -a /tmp/.ssh-agent/socket -d &
+   sudo -u ansible socat UNIX-LISTEN:/tmp/.ssh-agent/proxy-socket,perm=0666,fork UNIX-CONNECT:/tmp/.ssh-agent/socket &
+   sudo -u ansible /bin/bash -c "exec /usr/bin/ssh-agent -a /tmp/.ssh-agent/socket -d &"
    sudo ln -s /tmp/.ssh-agent/socket /ssh-agent
 
-   mkdir -p /tmp/.gpg-agent
-   socat UNIX-LISTEN:$HOME/.gnupg/S.gpg-agent.extra,perm=0666,fork UNIX-CONNECT:home/ansible/.gnupg/S.gpg-agent &
+   sudo -u ansible mkdir -p /tmp/.gpg-agent
+#   sudo -u ansible socat UNIX-LISTEN:$HOME/.gnupg/S.gpg-agent.extra,perm=0666,fork UNIX-CONNECT:/home/ansible/.gnupg/S.gpg-agent &
+   sudo -u ansible socat UNIX-LISTEN:/home/ansible/.gnupg/S.gpg-agent.extra,perm=0666,fork UNIX-CONNECT:/home/ansible/.gnupg/S.gpg-agent &
 fi
 
 # Install custom pip packages
