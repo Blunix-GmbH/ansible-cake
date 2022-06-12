@@ -1,5 +1,4 @@
 # pip requirements for this playbook for use inside ansible-cake
-
 ansible
 ansible-lint
 python-gnupg
@@ -8,3 +7,6 @@ yamllint
 molecule
 molecule-vagrant
 python-gitlab
+
+# for prometheus monitoring script
+sty

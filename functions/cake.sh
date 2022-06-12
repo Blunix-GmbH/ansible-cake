@@ -78,6 +78,9 @@ cake log letsencrypt
 
 $(tput setaf 7)# ansible-galaxy update roles$(tput sgr0)
 cake roles
+
+$(tput setaf 7)# show ressource, monitoring and backup status of all hosts$(tput sgr0)
+cake status
 "
 }
 
@@ -96,7 +99,7 @@ cake_check_first_run() {
 list_functions() {
     cake_log_message info "Listing functions in \"$cake_script_path/functions/ansible.sh\":"
     cat $cake_script_path/functions/ansible.sh | grep '()' | grep -v cat | grep -v 'run()' | grep -v 'tmux()' | awk '{print $1}' | sed 's/()//g'
-    cake_log_message info "\nListing functions in \"$playbook_dir/cake.conf.sh\":"
+    cake_log_message info "Listing functions in \"$playbook_dir/cake.conf.sh\":"
     cat $playbook_dir/cake.conf.sh | grep '()' | grep -v cat | grep -v 'run()' | grep -v 'tmux()' | awk '{print $1}' | sed 's/()//g'
 }
 
@@ -274,4 +277,15 @@ cake_roles() {
     cake_log_message info "Running ansible-galaxy install"
     ansible-galaxy install --ignore-errors -r /usr/local/src/ansible-requirements.yml
     test -f /home/ansible/playbook/requirements.yml && ansible-galaxy install --ignore-errors -r /home/ansible/playbook/requirements.yml
+}
+
+cake_status() {
+    cake_log_message info "PROMETHEUS ALERTS"
+    /usr/local/src/ansible-cake/scripts/prometheus-status.py
+    echo -e '\n\n'
+    cake_log_message info "BORG BACKUPS"
+    ANSIBLE_STDOUT_CALLBACK=True ANSIBLE_LOAD_CALLBACK_PLUGINS=json ansible all -m shell -a "source /root/.bashrc.d/borgbackup.sh && borg list executable=/bin/bash"
+    #echo -e '\n\n'
+    #cake_log_message info "RESOURCE USAGE"
+    #echo "TODO WIP"
 }

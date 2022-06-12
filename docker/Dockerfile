@@ -38,8 +38,10 @@ COPY docker/setup-scripts/finalize.sh /usr/local/src/ansible-cake/docker/setup-s
 RUN /usr/local/src/ansible-cake/docker/setup-scripts/finalize.sh
 
 COPY ansible-cake /usr/local/bin/cake
-RUN  mkdir -vp /usr/local/src/ansible-cake/functions
+
+RUN  mkdir -vp /usr/local/src/ansible-cake/functions /usr/local/src/ansible-cake/scripts
 COPY functions/* /usr/local/src/ansible-cake/functions/
+COPY scripts/* /usr/local/src/ansible-cake/scripts/
 RUN  chown -v root:root /usr/local/bin/cake /usr/local/src/ansible-cake
 RUN  chmod -vR 755 /usr/local/bin/cake /usr/local/src/ansible-cake
 

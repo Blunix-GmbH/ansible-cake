@@ -137,9 +137,6 @@ util_server() {
 
 
 ## UTILITY STACK CLIENT COMPONENTS
-util_client_borgbackup() {    ansible-playbook plays/util/client/borgbackup.yml $CAKE_ARGS; }
-util_client_gitlab_runner() { ansible-playbook plays/util/client/gitlab-runner.yml $CAKE_ARGS; }
-util_client_graylog() {       ansible-playbook plays/util/client/graylog.yml $CAKE_ARGS; }
 util_client_prometheus() {    ansible-playbook plays/util/client/prometheus.yml $CAKE_ARGS; }
 util_client_prometheus_print_priorities() {
     grep -r system_priority inventory/ | \
@@ -147,12 +144,16 @@ util_client_prometheus_print_priorities() {
         | column -t \
         | tac
 }
+util_client_borgbackup() {    ansible-playbook plays/util/client/borgbackup.yml $CAKE_ARGS; }
+util_client_graylog() {       ansible-playbook plays/util/client/graylog.yml $CAKE_ARGS; }
+util_client_gitlab_runner() { ansible-playbook plays/util/client/gitlab-runner.yml $CAKE_ARGS; }
 
 util_client() {
-    run util_client_borgbackup
-    run util_client_gitlab_runner
-    run util_client_graylog
     run util_client_prometheus
+    util_client_prometheus_print_priorities
+    run util_client_borgbackup
+    run util_client_graylog
+    run util_client_gitlab_runner
 }
 
 
