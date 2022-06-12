@@ -81,6 +81,18 @@ cake roles
 
 $(tput setaf 7)# show ressource, monitoring and backup status of all hosts$(tput sgr0)
 cake status
+
+
+$(tput setaf 2)## TMUX TIPPS ##$(tput sgr0)
+
+CRTL b + c      create a new window (workspace)
+CRTL b + ,      rename current window
+CRTL b + 0..9   switch to workspace 0 (default) up to 9
+CRTL b + w      choose window from list
+CRTL b + %      split screen vertically
+CRTL b + \"      split screen horizontally
+Resize and select screens using the mouse
+Copy text       keep SHIFT pressed while using mouse
 "
 }
 
