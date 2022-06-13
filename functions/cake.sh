@@ -85,14 +85,15 @@ cake status
 
 $(tput setaf 2)## TMUX TIPPS ##$(tput sgr0)
 
-CRTL b + c      create a new window (workspace)
-CRTL b + ,      rename current window
-CRTL b + 0..9   switch to workspace 0 (default) up to 9
-CRTL b + w      choose window from list
-CRTL b + %      split screen vertically
-CRTL b + \"      split screen horizontally
-Resize and select screens using the mouse
-Copy text       keep SHIFT pressed while using mouse
+CRTL b + c      $(tput setaf 7)create a new window (workspace)$(tput sgr0)
+CRTL b + ,      $(tput setaf 7)rename current window$(tput sgr0)
+CRTL b + 0..9   $(tput setaf 7)switch to workspace 0 (default) up to 9$(tput sgr0)
+CRTL b + w      $(tput setaf 7)choose window from list$(tput sgr0)
+CRTL b + %      $(tput setaf 7)split screen vertically$(tput sgr0)
+CRTL b + \"      $(tput setaf 7)split screen horizontally$(tput sgr0)
+
+$(tput setaf 7)Resize and select screens using the mouse$(tput sgr0)
+$(tput setaf 7)Copy text by keeping SHIFT pressed while selecting text with the mouse$(tput sgr0)
 "
 }
 
