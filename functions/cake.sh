@@ -29,6 +29,8 @@ cake ssh <host-string> [user] [vpn/pub]   $(tput setaf 7)SSH to a host matching 
 cake pwgen <name>                         $(tput setaf 7)Generate a random password and save it in pass as <name>$(tput sgr0)
 cake log [grep-string]                    $(tput setaf 7)Browse and view changelog files. Use [grep-string] to limit logfile names matching it$(tput sgr0)
 cake roles [-u|-r]                        $(tput setaf 7)ansible-galaxy update roles (-u to update /usr/local/src/requirements.yml, -r to remove .imported_roles)$(tput sgr0)
+cake status [prom,borg,stat] [hosts]      $(tput setaf 7)Shows prometheus alerts, borg backups and ressource usage of all or, if specified, only given hosts (only complete inventory_hostname works)$(tput sgr0)
+
 
 
 $(tput setaf 2)## ANSIBLE / TERRAFORM EXAMPLES ##$(tput sgr0)
@@ -61,12 +63,6 @@ cake setup
 $(tput setaf 7)# SSH to a specific host$(tput sgr0)
 cake ssh git-1 git pub
 
-$(tput setaf 7)# Start a firefox browser with all of the utility stack WebUIs$(tput sgr0)
-browser
-
-$(tput setaf 7)# Start a ncurses GnuPG management tool$(tput sgr0)
-gpg-tui
-
 $(tput setaf 7)# Generate a secure password named www_prod_apache2_htpasswd$(tput sgr0)
 cake pwgen www_prod_apache2_htpasswd
 
@@ -79,8 +75,17 @@ cake log letsencrypt
 $(tput setaf 7)# ansible-galaxy update roles$(tput sgr0)
 cake roles
 
-$(tput setaf 7)# show ressource, monitoring and backup status of all hosts$(tput sgr0)
-cake status
+$(tput setaf 7)# Show monitoring alerts and backups but not ressource usage of only selected instances$(tput sgr0)
+cake status \"back prom\" \"cus-util-prod-backup-1 cus-tool-prod-sentry-1\"
+
+
+$(tput setaf 2)## ADDITIONAL TOOLS ##$(tput sgr0)
+
+$(tput setaf 7)# Start a firefox browser with all of the utility stack WebUIs$(tput sgr0)
+browser
+
+$(tput setaf 7)# Start a ncurses GnuPG management tool$(tput sgr0)
+gpg-tui
 
 
 $(tput setaf 2)## TMUX TIPPS ##$(tput sgr0)
@@ -293,12 +298,22 @@ cake_roles() {
 }
 
 cake_status() {
-    cake_log_message info "PROMETHEUS ALERTS"
-    /usr/local/src/ansible-cake/scripts/prometheus-status.py
-    echo -e '\n\n'
-    cake_log_message info "BORG BACKUPS"
-    ANSIBLE_STDOUT_CALLBACK=True ANSIBLE_LOAD_CALLBACK_PLUGINS=json ansible all -m shell -a "source /root/.bashrc.d/borgbackup.sh && borg list executable=/bin/bash"
-    #echo -e '\n\n'
-    #cake_log_message info "RESOURCE USAGE"
-    #echo "TODO WIP"
+    show_only=$2
+    target_hosts=$3
+    test -z "$show_only" && show_only="prom borg stat"
+    if [[ "$show_only" == *"prom"* ]]; then
+        echo -e "\n"
+        cake_log_message info "PROMETHEUS ALERTS"
+        /usr/local/src/ansible-cake/scripts/prometheus-status.py $target_hosts
+    fi
+    if [[ "$show_only" == *"borg"* ]]; then
+        echo -e "\n"
+        cake_log_message info "BORG BACKUPS"
+        ANSIBLE_STDOUT_CALLBACK=True ANSIBLE_LOAD_CALLBACK_PLUGINS=json ansible all --limit "$target_hosts" -m shell -a "source /root/.bashrc.d/borgbackup.sh && borg list executable=/bin/bash"
+    fi
+    if [[ "$show_only" == *"stat"* ]]; then
+        echo -e "\n"
+        cake_log_message info "RESOURCE USAGE"
+        echo "TODO WIP"
+    fi
 }

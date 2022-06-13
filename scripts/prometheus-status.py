@@ -16,6 +16,9 @@ from sty import fg, bg, ef, rs
 
 
 
+# Get arguments (if any)
+limit = sys.argv[1:]
+
 # Get users username
 prometheus_server_user = environ['cake_ssh_username']
 
@@ -81,6 +84,10 @@ for i in response:
     system_priority_instance = system_priorities.get(instance, 5)
     #msg = (alert_priority.replace('P', '') + "/" + str(system_priority_instance) + " " + instance + "\t" + alertname + ":\t" + summary)
 
+    # Limit output to given instances
+    if limit and not instance in limit:
+        continue
+
     # Append to all alerts
     alert = []
     alert.append(str(system_priority_instance))
@@ -119,3 +126,4 @@ for row in sorted_alerts:
     print(''.join(row[3].ljust(40)), end='')
     print(''.join(row[4].ljust(30)), end='')
     print(''.join(" ".rjust(0)) + bg.rs + fg.rs + ef.rs)
+

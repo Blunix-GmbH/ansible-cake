@@ -155,7 +155,7 @@ while [[ $# -gt 0 ]]; do
             exit $?
             ;;
         status)
-            cake_status
+            cake_status $original_args
             exit $?
             ;;
         ssh)
