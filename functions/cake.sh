@@ -76,7 +76,7 @@ $(tput setaf 7)# ansible-galaxy update roles$(tput sgr0)
 cake roles
 
 $(tput setaf 7)# Show monitoring alerts and backups but not ressource usage of only selected instances$(tput sgr0)
-cake status \"back prom\" \"cus-util-prod-backup-1 cus-tool-prod-sentry-1\"
+cake status \"back prom\" \"cus-util-prod-backup-1,cus-tool-prod-sentry-1\"
 
 
 $(tput setaf 2)## ADDITIONAL TOOLS ##$(tput sgr0)
