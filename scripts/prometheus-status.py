@@ -16,9 +16,6 @@ from sty import fg, bg, ef, rs
 
 
 
-# Get arguments (if any)
-limit = sys.argv[1:]
-
 # Get users username
 prometheus_server_user = environ['cake_ssh_username']
 
@@ -34,6 +31,19 @@ gpg_humans_pass_file.close()
 prometheus_server_host = "monitoring." + environ['company_internal_domain']
 prometheus_server_alerts_url = "https://" + prometheus_server_host + "/alertmanager/api/v2/alerts"
 prometheus_server_system_priority_url = "https://" + prometheus_server_host + "/prometheus/api/v1/query?query=system_priority"
+
+# Script / print alerts related variables
+print_red_priorities = ['1', '2']
+print_max_priority = 5
+
+
+
+# Get arguments (if any)
+limit = None
+if sys.argv[1:]:
+    limit = sys.argv[1]
+else:
+    limit = None
 
 
 
@@ -63,7 +73,7 @@ except:
 # TODO can't prometheus send this metric with the check results somehow..
 system_priorities = {}
 for system_priority_result in system_priority_response['data']['result']:
-    system_priorities[system_priority_result['metric']['instance'].replace(':10999', '')] = int(system_priority_result['value'][1])
+    system_priorities[system_priority_result['metric']['instance'].split('.')[0]] = int(system_priority_result['value'][1])
 
 # print response results
 all_alerts = []
@@ -77,15 +87,14 @@ for i in response:
         continue
 
     # Assign variables
-    instance = i['labels']['instance'].replace(':10999', '')
+    instance = i['labels']['instance'].split('.')[0]
     alertname = i['labels']['alertname']
     summary = i['annotations']['summary']
     alert_priority = i['labels']['priority'].replace('P', '')
     system_priority_instance = system_priorities.get(instance, 5)
-    #msg = (alert_priority.replace('P', '') + "/" + str(system_priority_instance) + " " + instance + "\t" + alertname + ":\t" + summary)
 
     # Limit output to given instances
-    if limit and not instance in limit:
+    if limit is not None and not instance in limit:
         continue
 
     # Append to all alerts
@@ -108,22 +117,24 @@ sorted_alerts = sorted(all_alerts, key=itemgetter(1, 0, 2, 3, 4))
 # print alerts
 for row in sorted_alerts:
 
-    # host or alert prio is higher than 3
-    if int(row[0]) > 3 or int(row[1]) > 3:
+    host_prio = row[0]
+    alert_prio = row[1]
+
+    # host or alert prio is higher than specified
+    if int(host_prio) > print_max_priority or int(alert_prio) > print_max_priority:
         continue
     # host and alert prio is 1
-    elif row[0] == str(1) and row[1] == str(1):
+    elif host_prio == str(1) and alert_prio == str(1):
         colors = ef.blink + bg.red
-    # alert prio is 1 or 2
-    elif row[1] in ['1', '2']:
+    # alert prio is as specified
+    elif alert_prio in print_red_priorities:
         colors = fg.red
     else:
         colors = bg.rs + fg.rs + ef.rs
 
-    print(colors + row[0] + "/", end='')
-    print(''.join(row[1].ljust(3)), end='')
+    print(colors + host_prio + "/", end='')
+    print(''.join(alert_prio.ljust(3)), end='')
     print(''.join(row[2].ljust(30)), end='')
     print(''.join(row[3].ljust(40)), end='')
     print(''.join(row[4].ljust(30)), end='')
     print(''.join(" ".rjust(0)) + bg.rs + fg.rs + ef.rs)
-
