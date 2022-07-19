@@ -34,6 +34,9 @@ RUN /usr/local/src/ansible-cake/docker/setup-scripts/ansible-roles.sh
 COPY docker/setup-scripts/browser.sh /usr/local/src/ansible-cake/docker/setup-scripts/browser.sh
 RUN /usr/local/src/ansible-cake/docker/setup-scripts/browser.sh
 
+COPY docker/setup-scripts/golang.sh /usr/local/src/ansible-cake/docker/setup-scripts/golang.sh
+RUN /usr/local/src/ansible-cake/docker/setup-scripts/golang.sh
+
 COPY docker/setup-scripts/finalize.sh /usr/local/src/ansible-cake/docker/setup-scripts/finalize.sh
 RUN /usr/local/src/ansible-cake/docker/setup-scripts/finalize.sh
 
