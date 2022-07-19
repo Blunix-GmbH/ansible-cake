@@ -52,7 +52,6 @@ apt-get -y install \
     emacs-nox \
     gcc \
     git \
-    git-secret \
     gnupg2 \
     gnupg-agent \
     haveged \

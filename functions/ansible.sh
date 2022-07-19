@@ -34,7 +34,7 @@ gpg_changelog_reencrypt() {
 gpg_reencrypt() {
     gpg_import_public_keys
     gpg_pass_reencrypt
-    gpg_git_secret_reencrypt
+    gpg_changelog_reencrypt
 }
 
 

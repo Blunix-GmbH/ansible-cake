@@ -156,8 +156,6 @@ execute() {
             if [[ "$CHECK" == "" ]]; then
                 changelog_file=${changelog_dir}/${current_time}_${cake_username}_${FUNCTION}.log
                 cake_log_message info "saving output to changelog file: $changelog_file"
-                # Ensure git hooks are present
-                cp -f /home/ansible/playbook/.githooks/{pre-commit,post-pull} /home/ansible/playbook/.git/hooks/
                 mkdir -p $changelog_dir
                 exec &> >(tee -a "$changelog_file")
             fi
@@ -273,7 +271,7 @@ cake_pwgen() {
 
 cake_log() {
     log_grep_string=$2
-    (cd /home/ansible/playbook/changelog/ && find * -type f | grep -v "\.secret$" | grep "$log_grep_string" | sort)
+    (cd /home/ansible/playbook/changelog/ && find * -type f | grep -v "\.asc$" | grep "$log_grep_string" | sort)
     echo
     changelog_file_to_view=
     until test -f "/home/ansible/playbook/changelog/$changelog_file_to_view"; do
