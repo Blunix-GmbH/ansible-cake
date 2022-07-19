@@ -11,12 +11,10 @@
 ### docker ###
 .docker_temp_*
 
-### git-secret ###
-# git secret add -i <file> will automatically add files to the bottom of this file
-.gitsecret/keys/random_seed
+### changelog/ gpg encryption ###
 changelog/ansible.log
 changelog/**.log
-!changelog/**.log.secret
+!changelog/**.log.asc
 
 
 

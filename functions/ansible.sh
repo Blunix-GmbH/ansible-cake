@@ -20,28 +20,15 @@ gpg_pass_reencrypt() {
     pass init --path=. $(cat /home/ansible/playbook/.pass/password-store/.gpg-id)
 }
 
-gpg_git_secret_reencrypt() {
-    do_know_users="$(git secret whoknows | sort)"
-    should_know_users="$(ls /home/ansible/playbook/.pass/gpg-keys/$git_secret_knows | sed 's/\.asc$//g' | sort)"
-
-    for should_know_user in "$should_know_users"; do
-        # user already knows
-        if [[ "$should_know_user" == *"$do_know_users"* ]]; then
-            cake_log_message info "User exists: $should_know_user"
-            continue
-        # user has to be added
-        else
-            cake_log_message info "Adding user $should_know_user"
-            git secret tell "$should_know_user"
-        fi
-    done
-    # users to be removed
-    for do_know_user in "$do_know_users"; do
-        if [[ "$do_know_user" != *"should_know_users"* ]]; then
-            cake_log_message info "Removing user $should_know_user"
-            git secret killperson "$do_know_user"
-        fi
-    done
+gpg_changelog_reencrypt() {
+    # Generate a list of gpg2 public keys to encrypt the logfiles for
+    recipients=$(cat /home/ansible/playbook/.pass/password-store/.gpg-id | tr '\n' ' ')
+    gpg_argument_recipients=$(cat /home/ansible/playbook/.pass/password-store/.gpg-id | sed 's/^/--recipient /g' | tr '\n' ' ')
+    # Reencrypt all logfiles
+    while read logfile; do
+            echo "Encrypting $logfile for $recipients"
+            gpg2 $gpg_argument_recipients --yes --encrypt --armor $logfile
+    done <<< $(find /home/ansible/playbook/changelog/ -type f | grep -v '\.asc$')
 }
 
 gpg_reencrypt() {
