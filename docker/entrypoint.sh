@@ -35,7 +35,9 @@ rm -f /home/ansible/playbook/.imported_roles
 sudo -u ansible ln -v -s /usr/local/src/ansible-roles /home/ansible/playbook/.imported_roles
 
 # Copy git hooks
-sudo -u ansible cp -f -v /home/ansible/playbook/.githooks/* /home/ansible/playbook/.git/hooks/
+sudo -u ansible cp -f -v /usr/local/src/ansible-cake/scripts/git-hook-pre-commit /home/ansible/playbook/.git/hooks/pre-commit
+sudo -u ansible cp -f -v /usr/local/src/ansible-cake/scripts/git-hook-post-pull /home/ansible/playbook/.git/hooks/post-pull
+sudo chown -R -v ansible:ansible /home/ansible/playbook/.git/hooks/
 
 # Fix hostname lookup
 echo '127.0.0.1 ansible' | sudo tee -a /etc/hosts

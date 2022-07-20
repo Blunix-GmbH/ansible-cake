@@ -1,0 +1,26 @@
+#!/bin/bash
+#
+# After git pull, decrypt files in changelog/ with gpg
+
+
+
+# Variables
+undecrypted_changelog_files_found=0
+
+
+
+# Find files that have not been decrypted yet
+while read logfile; do
+    logfile_decrypted_path=$(echo $logfile | sed 's/.asc$//g')
+    if ! test -f ${logfile_decrypted_path}; then
+        undecrypted_changelog_files_found=1
+        echo "decrypting $logfile"
+        gpg2 --quiet --decrypt $logfile > $logfile_decrypted_path
+    fi
+done <<< $(find /home/ansible/playbook/changelog/ -type f | grep '\.asc$')
+
+
+# Inform the user if there was nothing to do
+if [[ "$undecrypted_changelog_files_found" == "0" ]]; then
+    echo "All changelog files are already decrypted"
+fi
