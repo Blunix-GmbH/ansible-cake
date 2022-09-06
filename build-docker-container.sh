@@ -29,9 +29,11 @@ docker build --progress=plain --file docker/Dockerfile --network host --ssh defa
 docker network ls | grep cakenet 1>/dev/null || docker network create --subnet=10.53.12.0/24 cakenet
 
 # Print how to publish and start
-echo "To publish run:"
-echo "tag=11.0.0"
-echo "docker tag git.blunix.com:5050/ansible-tools/ansible-cake git.blunix.com:5050/ansible-tools/ansible-cake:\$tag"
-echo "docker push git.blunix.com:5050/ansible-tools/ansible-cake:\$tag"
-echo "To start run:"
-echo "./start-docker-container.sh"
+cat << EOF
+# To publish run:
+tag=11.0.0
+docker tag git.blunix.com:5050/ansible-tools/ansible-cake git.blunix.com:5050/ansible-tools/ansible-cake:\$tag
+docker push git.blunix.com:5050/ansible-tools/ansible-cake:\$tag
+# To start run:
+./start-docker-container.sh
+EOF

@@ -46,6 +46,7 @@ provisioning_cloud_provider_hetzner() { ansible-playbook plays/provisioning/clou
 provisioning_cloud_provider_ionos() {   ansible-playbook plays/provisioning/cloud-provider/ionos.yml $CAKE_ARGS; }
 provisioning_cloud_provider_sys11() {   ansible-playbook plays/provisioning/cloud-provider/sys11.yml $CAKE_ARGS; }
 provisioning_cloud_provider_aws() {     ansible-playbook plays/provisioning/cloud-provider/aws.yml $CAKE_ARGS; }
+provisioning_cloud_provider_gcloud() {  ansible-playbook plays/provisioning/cloud-provider/gcloud.yml $CAKE_ARGS; }
 provisioning_apt() {                    ansible-playbook plays/provisioning/apt.yml $CAKE_ARGS; }
 provisioning_partition() {              ansible-playbook plays/provisioning/partition.yml $CAKE_ARGS; }
 provisioning_hostname() {               ansible-playbook plays/provisioning/hostname.yml $CAKE_ARGS; }
