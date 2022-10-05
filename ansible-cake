@@ -35,7 +35,8 @@ cake_script_path=/usr/local/src/ansible-cake
 current_date=$(date --universal "+%Y-%m-%d")
 current_time=$(date --universal "+%H-%M-%S")
 playbook_dir=/home/ansible/playbook
-changelog_dir=${playbook_dir}/changelog/${current_date}
+changelog_dirtime=${current_date}
+changelog_dir=${playbook_dir}/changelog/${changelog_dirtime}
 # where to find the virtualenv
 virtualenv_source_path="/home/ansible/.virtualenvs/playbook/bin/activate"
 # source virtualenv variables

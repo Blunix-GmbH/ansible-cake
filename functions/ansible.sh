@@ -78,7 +78,6 @@ provisioning() {
 
 
 ## BASELINE
-baseline_dnscrypt_proxy() { ansible-playbook plays/baseline/dnscrypt-proxy.yml $INVENTORY $CHECK $VERBOSE; }
 baseline_sudo() {           ansible-playbook plays/baseline/sudo.yml $CAKE_ARGS; }
 baseline_ssh() {            ansible-playbook plays/baseline/ssh.yml $CAKE_ARGS; }
 baseline_mailrelay() {      ansible-playbook plays/baseline/mailrelay.yml $CAKE_ARGS; }
@@ -86,6 +85,7 @@ baseline_ntp() {            ansible-playbook plays/baseline/ntp.yml $CAKE_ARGS; 
 baseline_atop() {           ansible-playbook plays/baseline/atop.yml $CAKE_ARGS; }
 baseline_letsencrypt() {    ansible-playbook plays/baseline/letsencrypt.yml $CAKE_ARGS; }
 baseline_wireguard_mesh() { ansible-playbook plays/baseline/wireguard-mesh.yml $INVENTORY $CHECK $VERBOSE; }
+baseline_dnscrypt_proxy() { ansible-playbook plays/baseline/dnscrypt-proxy.yml $INVENTORY $CHECK $VERBOSE; }
 baseline_fail2ban() {       ansible-playbook plays/baseline/fail2ban.yml $CAKE_ARGS; }
 baseline_shorewall() {      ansible-playbook plays/baseline/shorewall.yml $CAKE_ARGS; }
 
@@ -98,8 +98,8 @@ baseline() {
     run_tmux baseline_atop
     wait_tmux
     run baseline_letsencrypt
-    run baseline_dnscrypt_proxy
     run baseline_wireguard_mesh
+    run baseline_dnscrypt_proxy
     run baseline_fail2ban
     run baseline_shorewall
 }
@@ -113,14 +113,6 @@ util_server_borgbackup() {     ansible-playbook plays/util/server/borgbackup.yml
 util_server_prometheus() {     ansible-playbook plays/util/server/prometheus/main.yml $CAKE_ARGS; }
 util_server_graylog() {        ansible-playbook plays/util/server/graylog/main.yml $CAKE_ARGS; }
 util_server_deploy() {         ansible-playbook plays/util/server/deploy.yml $CAKE_ARGS; }
-
-util_server() {
-    run util_server_wireguard
-    run util_server_gitlab
-    run util_server_borgbackup
-    run util_server_graylog
-    run util_server_prometheus
-}
 
 
 
@@ -136,12 +128,24 @@ util_client_borgbackup() {    ansible-playbook plays/util/client/borgbackup.yml 
 util_client_graylog() {       ansible-playbook plays/util/client/graylog.yml $CAKE_ARGS; }
 util_client_gitlab_runner() { ansible-playbook plays/util/client/gitlab-runner.yml $CAKE_ARGS; }
 
-util_client() {
+
+
+## UTILITY STACK CORRECT ORDER OF SETUP
+util() {
+    run util_server_wireguard
+
+    run util_server_gitlab
+    run util_client_gitlab_runner
+
+    run util_server_graylog
+    run util_client_graylog
+
+    run util_server_prometheus
     run util_client_prometheus
     util_client_prometheus_print_priorities
+
+    run util_server_borgbackup
     run util_client_borgbackup
-    run util_client_graylog
-    run util_client_gitlab_runner
 }
 
 

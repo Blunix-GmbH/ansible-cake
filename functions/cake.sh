@@ -152,10 +152,11 @@ execute() {
             echo
             break
         elif [[ "$ask_run_function" == "" ]] || [[ "$ask_run_fucntion" == "y" ]]; then
-            # log output if check is disabled
+            # create changelog file if --check is disabled
             if [[ "$CHECK" == "" ]]; then
-                changelog_file=${changelog_dir}/${current_time}_${cake_username}_${FUNCTION}.log
-                cake_log_message info "saving output to changelog file: $changelog_file"
+                changelog_filename=${current_time}_${cake_username}_${FUNCTION}.log
+                changelog_file=${changelog_dir}/${changelog_filename}.log
+                cake_log_message info "Saving changelog to: ${changelog_dirtime}/${changelog_filename}"
                 mkdir -p $changelog_dir
                 exec &> >(tee -a "$changelog_file")
             fi
@@ -170,6 +171,15 @@ execute() {
                 result_color=$green_color
             else
                 result_color=$red_color
+            fi
+
+            # Encrypt the changelog file
+            if [[ "$CHECK" == "" ]]; then
+                # Generate a list of gpg2 public keys to encrypt the logfiles for
+                recipients=$(cat /home/ansible/playbook/.pass/password-store/.gpg-id | tr '\n' ' ')
+                gpg_argument_recipients=$(cat /home/ansible/playbook/.pass/password-store/.gpg-id | sed 's/^/--recipient /g' | tr '\n' ' ')
+                cake_log_message info "Encrypting changelog ${changelog_dirtime}/${changelog_filename} for recipients $recipients"
+                gpg2 $gpg_argument_recipients --encrypt --armor $changelog_file
             fi
             # ask how to proceed
             echo; read -n 1 -p "$cake_prompt ${result_color}EXIT $function_exit_code${clear_color} $FUNCTION $INVENTORY $CHECK $LIMIT $TAGS $VERBOSE | [r]run again [anykey]proceed: " repeat_function; echo
