@@ -20,6 +20,8 @@ docker ps -a --no-trunc | grep ansible-cake | while read line; do
     docker stop $id
     docker rm $id
 done
+
+# Build without cache
 docker build --progress=plain --file docker/Dockerfile --network host --no-cache --ssh default -t "git.blunix.com:5050/ansible-tools/ansible-cake" .
 
 # Build with cache

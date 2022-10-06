@@ -154,9 +154,9 @@ execute() {
         elif [[ "$ask_run_function" == "" ]] || [[ "$ask_run_fucntion" == "y" ]]; then
             # create changelog file if --check is disabled
             if [[ "$CHECK" == "" ]]; then
-                changelog_filename=${current_time}_${cake_username}_${FUNCTION}.log
-                changelog_file=${changelog_dir}/${changelog_filename}.log
-                cake_log_message info "Saving changelog to: ${changelog_dirtime}/${changelog_filename}"
+                changelog_log_name=${current_time}_${cake_username}_${FUNCTION}
+                changelog_file=${changelog_dir}/${changelog_log_name}.log
+                cake_log_message info "Saving changelog to: ${changelog_dirtime}/${changelog_log_name}"
                 mkdir -p $changelog_dir
                 exec &> >(tee -a "$changelog_file")
             fi
@@ -178,7 +178,7 @@ execute() {
                 # Generate a list of gpg2 public keys to encrypt the logfiles for
                 recipients=$(cat /home/ansible/playbook/.pass/password-store/.gpg-id | tr '\n' ' ')
                 gpg_argument_recipients=$(cat /home/ansible/playbook/.pass/password-store/.gpg-id | sed 's/^/--recipient /g' | tr '\n' ' ')
-                cake_log_message info "Encrypting changelog ${changelog_dirtime}/${changelog_filename} for recipients $recipients"
+                cake_log_message info "Encrypting changelog ${changelog_dirtime}/${changelog_log_name}"
                 gpg2 $gpg_argument_recipients --encrypt --armor $changelog_file
             fi
             # ask how to proceed
@@ -281,14 +281,14 @@ cake_pwgen() {
 
 cake_log() {
     log_grep_string=$2
-    (cd /home/ansible/playbook/changelog/ && find * -type f | grep -v "\.asc$" | grep "$log_grep_string" | sort)
+    (cd /home/ansible/playbook/changelog/ && find * -type f | grep -v "\.asc$" | grep "$log_grep_string" | sed 's/.log$//g' | sort)
     echo
     changelog_file_to_view=
-    until test -f "/home/ansible/playbook/changelog/$changelog_file_to_view"; do
+    until test -f "/home/ansible/playbook/changelog/${changelog_file_to_view}.log"; do
         read -p "File to view: " changelog_file_to_view
-        test -f "/home/ansible/playbook/changelog/$changelog_file_to_view" || echo "File not found, try again"
+        test -f "/home/ansible/playbook/changelog/${changelog_file_to_view}.log" || echo "File not found, try again"
     done
-    less --raw-control-chars /home/ansible/playbook/changelog/$changelog_file_to_view
+    less --raw-control-chars /home/ansible/playbook/changelog/${changelog_file_to_view}.log
 }
 
 cake_roles() {
