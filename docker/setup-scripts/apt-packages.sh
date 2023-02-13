@@ -69,6 +69,7 @@ apt-get -y install \
     python3-pip \
     python-setuptools \
     pwgen \
+    rename \
     rsync \
     software-properties-common \
     tcpdump \

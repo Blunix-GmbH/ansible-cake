@@ -10,7 +10,7 @@ set -e -x
 su -l ansible -c "curl https://sh.rustup.rs -sSf | sh -s -- -y"
 
 # Install apt requirements
-apt-get -y install libgpgme-dev libx11-dev libxcb-shape0-dev libxcb-xfixes0-dev libxkbcommon-dev git
+apt-get -y install libgpgme-dev libx11-dev libxcb-shape0-dev libxcb-xfixes0-dev libxkbcommon-dev git pkg-config
 
 # Git clone gpg-tui
 cd /usr/local/src/

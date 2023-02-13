@@ -8,6 +8,13 @@
 unencrypted_changelog_files_found=0
 
 
+# Check if we run in cake (TODO check if we run in docker)
+if ! test -L /home/ansible/playbook/.imported_roles; then
+    echo "commits only work inside cake, aborting!"
+    exit 1
+fi
+
+
 
 # Generate a list of gpg2 public keys to encrypt the logfiles for
 recipients=$(cat /home/ansible/playbook/.pass/password-store/.gpg-id | tr '\n' ' ')

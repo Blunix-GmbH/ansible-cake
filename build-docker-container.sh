@@ -27,6 +27,10 @@ docker build --progress=plain --file docker/Dockerfile --network host --no-cache
 # Build with cache
 #docker build --progress=plain --file docker/Dockerfile --network host --ssh default -t "git.blunix.com:5050/ansible-tools/ansible-cake" .
 
+# Build with cache from speciifc point (ARG BUILD_FROM_HERE in docker/Dockerfile)
+#docker build --build-arg BUILD_FROM_HERE=$(date +%s) --progress=plain --file docker/Dockerfile --network host --ssh default -t "git.blunix.com:5050/ansible-tools/ansible-cake" .
+
+
 # Create network
 docker network ls | grep cakenet 1>/dev/null || docker network create --subnet=10.53.12.0/24 cakenet
 
