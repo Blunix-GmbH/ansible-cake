@@ -30,6 +30,7 @@ cake pwgen <name>                         $(tput setaf 7)Generate a random passw
 cake log [grep-string]                    $(tput setaf 7)Browse and view changelog files. Use [grep-string] to limit logfile names matching it$(tput sgr0)
 cake roles [-u|-r]                        $(tput setaf 7)ansible-galaxy update roles (-u to update /usr/local/src/requirements.yml, -r to remove .imported_roles)$(tput sgr0)
 cake status [prom,borg,stat] [hosts]      $(tput setaf 7)Shows prometheus alerts, borg backups and ressource usage of all or, if specified, only given hosts (only complete inventory_hostname works)$(tput sgr0)
+cake grep [grep-string]                   $(tput setaf 7)recursively greps a string below inventory/, plays/, terraform/ and cake.conf.sh$(tput sgr0)
 
 
 
@@ -244,6 +245,10 @@ cake_ssh() {
     if ! grep $ssh_host /home/ansible/playbook/inventory/hosts >/dev/null 2>&1; then
         cake_log_message error "Host \"$ssh_host\" is not defined in /home/ansible/playbook/inventory/hosts, aborting!"
         exit 1
+    # Check if grep returns multiple lines
+    elif ! [[ "$(grep $ssh_host /home/ansible/playbook/inventory/hosts | wc -l)" == "1" ]]; then
+        cake_log_message error "String \"$ssh_host\" matches multiple hosts defined in /home/ansible/playbook/inventory/hosts, aborting!"
+        exit 1
     fi
     # Check connection option
     if [[ "$ssh_connection_keyword" == "vpn" ]]; then
@@ -325,4 +330,9 @@ cake_status() {
         cake_log_message info "RESOURCE USAGE"
         echo "TODO WIP"
     fi
+}
+
+cake_grep() {
+    grep_string=$2
+    grep -ri --color "$grep_string" /home/ansible/playbook/inventory /home/ansible/playbook/plays /home/ansible/playbook/terraform /home/ansible/playbook/cake.conf.sh
 }

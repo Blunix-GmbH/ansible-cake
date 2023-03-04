@@ -107,12 +107,12 @@ baseline() {
 
 
 ## UTILITY STACK SERVER COMPONENTS
-util_server_wireguard() {      ansible-playbook plays/util/server/wireguard.yml $CAKE_ARGS; }
-util_server_gitlab() {         ansible-playbook plays/util/server/gitlab.yml $CAKE_ARGS; }
-util_server_borgbackup() {     ansible-playbook plays/util/server/borgbackup.yml $CAKE_ARGS; }
-util_server_prometheus() {     ansible-playbook plays/util/server/prometheus/main.yml $CAKE_ARGS; }
-util_server_graylog() {        ansible-playbook plays/util/server/graylog/main.yml $CAKE_ARGS; }
-util_server_deploy() {         ansible-playbook plays/util/server/deploy.yml $CAKE_ARGS; }
+util_server_wireguard() {              ansible-playbook plays/util/server/wireguard.yml $CAKE_ARGS; }
+util_server_gitlab() {                 ansible-playbook plays/util/server/gitlab.yml $CAKE_ARGS; }
+util_server_borgbackup() {             ansible-playbook plays/util/server/borgbackup.yml $CAKE_ARGS; }
+util_server_prometheus() {             ansible-playbook plays/util/server/prometheus/main.yml $CAKE_ARGS; }
+util_server_systemd_journal_remote() { ansible-playbook plays/util/server/systemd-journal-remote.yml $CAKE_ARGS; }
+util_server_deploy() {                 ansible-playbook plays/util/server/deploy.yml $CAKE_ARGS; }
 
 
 
@@ -124,9 +124,9 @@ util_client_prometheus_print_priorities() {
         | column -t \
         | tac
 }
-util_client_borgbackup() {    ansible-playbook plays/util/client/borgbackup.yml $CAKE_ARGS; }
-util_client_graylog() {       ansible-playbook plays/util/client/graylog.yml $CAKE_ARGS; }
-util_client_gitlab_runner() { ansible-playbook plays/util/client/gitlab-runner.yml $CAKE_ARGS; }
+util_client_borgbackup() {             ansible-playbook plays/util/client/borgbackup.yml $CAKE_ARGS; }
+util_client_systemd_journal_upload() { ansible-playbook plays/util/client/systemd-journal-upload.yml $CAKE_ARGS; }
+util_client_gitlab_runner() {          ansible-playbook plays/util/client/gitlab-runner.yml $CAKE_ARGS; }
 
 
 
@@ -137,8 +137,8 @@ util() {
     run util_server_gitlab
     run util_client_gitlab_runner
 
-    run util_server_graylog
-    run util_client_graylog
+    run util_server_systemd_journal_remote
+    run util_client_systemd_journal_upload
 
     run util_server_prometheus
     run util_client_prometheus

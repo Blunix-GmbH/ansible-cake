@@ -175,6 +175,10 @@ while [[ $# -gt 0 ]]; do
             cake_roles $original_args
             exit $?
             ;;
+        grep)
+            cake_grep $original_args
+            exit $?
+            ;;
         *)
             POSITIONAL+=("$1")
             cake_log_message error "No such argument, aborting!"
