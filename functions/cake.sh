@@ -249,7 +249,7 @@ cake_ssh() {
         cake_log_message error "Host \"$ssh_host\" is not defined in /home/ansible/playbook/inventory/hosts, aborting!"
         exit 1
     # Check if grep returns multiple lines
-    elif ! [[ "$(grep $ssh_host /home/ansible/playbook/inventory/hosts | wc -l)" == "1" ]]; then
+    elif ! [[ "$(grep $ssh_host /home/ansible/playbook/inventory/hosts | grep nic_pub_ip | wc -l)" == "1" ]]; then
         cake_log_message error "String \"$ssh_host\" matches multiple hosts defined in /home/ansible/playbook/inventory/hosts, aborting!"
         exit 1
     fi
