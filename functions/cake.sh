@@ -79,6 +79,9 @@ cake roles
 $(tput setaf 7)# Show monitoring alerts and backups but not ressource usage of only selected instances$(tput sgr0)
 cake status \"back prom\" \"cus-util-prod-backup-1,cus-tool-prod-sentry-1\"
 
+$(tput setaf 7)# grep -r a string in the playbook files$(tput sgr0)
+cake grep \"some string\"
+
 
 $(tput setaf 2)## ADDITIONAL TOOLS ##$(tput sgr0)
 
