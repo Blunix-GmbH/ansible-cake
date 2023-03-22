@@ -1,0 +1,137 @@
+#/usr/bin/env bash
+#
+# ansible-cake bash completion
+
+
+
+# Variables
+playbook_base_path="/home/ansible/playbook/"
+cake_bin_path="/usr/local/src/ansible-cake/"
+
+
+# Possible arguments
+CAKE_ARGUMENTS="
+-d
+--debug
+-f
+--function
+-h
+--help
+-i
+--inventory
+-l
+--limit
+-lf
+--list-functions
+-nc
+--no-check
+-s
+--search
+--tags
+-t
+--verbose
+-v
+-vv
+--very-verbose
+"
+
+
+# Possible helpers
+CAKE_HELPERS="
+setup
+ssh
+pwgen
+log
+roles
+status
+grep
+"
+
+
+
+# Define completion function
+_cake_completions(){
+
+    # Variables to hold the current word
+    COMPREPLY=()
+    local word=${COMP_WORDS[COMP_CWORD]}
+    local prev=${COMP_WORDS[COMP_CWORD-1]}
+
+    # Autocompletable cake information
+    local cake_functions=$(cat $cake_bin_path/functions/ansible.sh | grep '() {' | sed 's/() {.*//g' | sort)
+    local cake_hosts_and_groups=$(cat $playbook_base_path/inventory/hosts | egrep 'nic_wg_mesh_ip|^\[' | cut -d ' ' -f 1 | sed -e 's/\[//g' -e 's/:.*//g' -e 's/\]//g' | sort)
+    local cake_hosts=$(cat $playbook_base_path/inventory/hosts | egrep 'nic_wg_mesh_ip' | cut -d ' ' -f 1 | sort)
+    local cake_passwords=$(ls -1 $playbook_base_path/.pass/password-store/ | sed 's/.gpg//g' | sort)
+    local cake_changelogs=$(find $playbook_base_path/changelog | sed -e 's@changelog/@@g' -e 's@.asc^@@g' | sort)
+
+
+    # Process arguments
+    case "$prev" in
+
+        # No further argument options available or completable
+        -d|--debug|-h|--help|-lf|--list-functions|-nc|--no-check|-t|--tags|-v|--verbose|-vv|--very-verbose|grep|setup)
+            COMPREPLY=()
+            return 0
+            ;;
+
+        # Arguments with options
+
+        -f|--function|-s|--search)
+            COMPREPLY=( $( compgen -W "$cake_functions" -- $word ) )
+            return 0
+        ;;
+
+        -i|--inventory)
+            COMPREPLY=( $( compgen -W "vpn pub" -- $word ) )
+            return 0
+            ;;
+
+        -l|--limit)
+            COMPREPLY=( $( compgen -W "$cake_hosts_and_groups" -- $word ) )
+            return 0
+        ;;
+
+        roles)
+            COMPREPLY=( $( compgen -W "-u -update -r --remove" -- $word ) )
+            return 0
+        ;;
+        ssh)
+            COMPREPLY=( $( compgen -W "$cake_hosts" -- $word ) )
+            return 0
+        ;;
+        status)
+            COMPREPLY=( $( compgen -W "prom borg stat" -- $word ) )
+            return 0
+        ;;
+        log)
+            COMPREPLY=( $( compgen -W "$cake_changelogs" -- $word ) )
+            return 0
+        ;;
+        pwgen)
+            COMPREPLY=( $( compgen -W "$cake_passwords" -- $word ) )
+            return 0
+        ;;
+
+    esac
+
+    # Complete zero arguments
+    if [[ ${word} == "" ]]; then
+        COMPREPLY=($(compgen -W "$CAKE_ARGUMENTS $CAKE_HELPERS" -- $word ) )
+        return 0
+    # Complete argument starting with a-z
+    elif [[ ${word} =~ ^[A-Za-z0-9] ]]; then
+        COMPREPLY=($(compgen -W "$CAKE_HELPERS" -- $word ) )
+        return 0
+    # Complete argument starting with dash
+    elif [[ ${word} == -* ]]; then
+        COMPREPLY=($(compgen -W "$CAKE_ARGUMENTS" -- $word ) )
+        return 0
+    fi
+
+
+}
+
+
+
+# Activate completion function
+complete -F _cake_completions cake

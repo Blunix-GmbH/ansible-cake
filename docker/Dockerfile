@@ -10,6 +10,7 @@ LABEL maintainer="Blunix GmbH riot/element chat: @blunix:matrix.org"
 
 RUN  mkdir -vp /usr/local/src/ansible-cake/docker/setup-scripts
 COPY docker/setup-scripts/basics.sh /usr/local/src/ansible-cake/docker/setup-scripts/basics.sh
+COPY docker/setup-scripts/templates/cake-bash-completion.sh /etc/bash_completion.d/cake-prompt
 RUN  /usr/local/src/ansible-cake/docker/setup-scripts/basics.sh
 
 COPY docker/setup-scripts/apt-packages.sh /usr/local/src/ansible-cake/docker/setup-scripts/apt-packages.sh

@@ -19,6 +19,7 @@ echo '%sudo ALL = (ALL) NOPASSWD: ALL' >> /etc/sudoers
 echo 'root ALL = (ALL) NOPASSWD: ALL' >> /etc/sudoers
 
 
+
 # Setup nice colors for bash
 cat << EOF >> /root/.bashrc
 PS1="\[\$(tput bold)\]\[\033[38;5;39m\]\u\[\$(tput sgr0)\]\[\033[38;5;15m\]@\[\033[38;5;82m\]cake\[\$(tput sgr0)\] \[\033[38;5;226m\]\w\[\$(tput sgr0)\]\[\033[38;5;15m\] \\\$ \[\$(tput sgr0)\]"
@@ -29,6 +30,7 @@ cd /home/ansible/playbook
 source "/home/ansible/.cargo/env"
 source "/home/ansible/.virtualenvs/playbook/bin/activate"
 source /etc/bash_completion.d/git-prompt
+source /etc/bash_completion.d/cake-prompt
 export GIT_PS1_SHOWCOLORHINTS=1
 export GIT_PS1_SHOWDIRTYSTATE=1
 
@@ -46,3 +48,9 @@ prompt_function() {
 
 export PROMPT_COMMAND="prompt_function"
 EOF
+
+
+
+# Setup cake bash completion
+chown -v root:root /etc/bash_completion.d/cake-prompt
+chmod -v 644 /etc/bash_completion.d/cake-prompt
