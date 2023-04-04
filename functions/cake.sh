@@ -287,11 +287,6 @@ cake_shell() {
         echo "$cake_prompt: Example: cake shell cus_www_prod vpn \"shorewall restart\""
         return 1
     fi
-    # Check if target host or group exists
-    if ! grep -q $cake_shell_target /home/ansible/playbook/inventory/hosts; then
-        cake_log_message error "Host \"$cake_shell_target\" is not defined in /home/ansible/playbook/inventory/hosts, aborting!"
-        exit 1
-    fi
     # Check connection option
     if [[ "$cake_shell_connection_keyword" != "vpn" ]] && [[ "$cake_shell_connection_keyword" != "pub" ]]; then
         cake_log_message error "Unknown connection option: \"$cake_shell_connection_keyword\". Possible connection options: vpn, pub"

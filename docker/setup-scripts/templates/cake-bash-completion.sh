@@ -63,6 +63,7 @@ _cake_completions(){
     # Autocompletable cake information
     local cake_functions=$(cat $cake_src_path/functions/ansible.sh /home/ansible/playbook/cake.conf.sh | grep '() {' | sed 's/() {.*//g' | sort)
     local cake_hosts_and_groups=$(cat $playbook_base_path/inventory/hosts | egrep 'nic_wg_mesh_ip|^\[' | cut -d ' ' -f 1 | sed -e 's/\[//g' -e 's/:.*//g' -e 's/\]//g' | sort)
+    local cake_hosts_and_groups_and_all=$(echo $cake_hosts_and_groups | sed '$aall')
     local cake_hosts=$(cat $playbook_base_path/inventory/hosts | egrep 'nic_wg_mesh_ip' | cut -d ' ' -f 1 | sort)
     local cake_passwords=$(ls -1 $playbook_base_path/.pass/password-store/ | sed 's/.gpg//g' | sort)
     local cake_changelogs=$(find $playbook_base_path/changelog | sed -e 's@changelog/@@g' -e 's@.asc^@@g' | sort)
@@ -123,7 +124,7 @@ _cake_completions(){
         ;;
 
         shell)
-            COMPREPLY=( $( compgen -W "$cake_hosts_and_groups" -- $word ) )
+            COMPREPLY=( $( compgen -W "$cake_hosts_and_groups_and_all" -- $word ) )
             return 0
         ;;
 
