@@ -1,4 +1,4 @@
-# print use
+# print usage
 usage() {
     echo -e "
 $cake_prompt is a script for executing collections of BASH functions containing ansible-playbook or related commands.
@@ -26,6 +26,7 @@ cake setup                                $(tput setaf 7)Run initial setup steps
 
 cake ssh <host-string> [user] [vpn/pub]   $(tput setaf 7)SSH to a host matching <host-string> in inventory/hosts$(tput sgr0)
                                           $(tput setaf 7)Default user: root, default connection: vpn$(tput sgr0)
+cake shell <host-or-group-string> [vpn/pub] \"[command]\" $(tput setaf 7)Run a command on a single or group of hosts matching <host-or-group-string> in inventory/hosts$(tput sgr0)
 cake pwgen <name>                         $(tput setaf 7)Generate a random password and save it in pass as <name>$(tput sgr0)
 cake log [grep-string]                    $(tput setaf 7)Browse and view changelog files. Use [grep-string] to limit logfile names matching it$(tput sgr0)
 cake roles [-u|-r]                        $(tput setaf 7)ansible-galaxy update roles (-u to update /usr/local/src/requirements.yml, -r to remove .imported_roles)$(tput sgr0)
@@ -63,6 +64,9 @@ cake setup
 
 $(tput setaf 7)# SSH to a specific host$(tput sgr0)
 cake ssh git-1 git pub
+
+$(tput setaf 7)# Restart shorewall on a group of hosts$(tput sgr0)
+cake shell cus_www_prod vpn \"shorewall restart\"
 
 $(tput setaf 7)# Generate a secure password named www_prod_apache2_htpasswd$(tput sgr0)
 cake pwgen www_prod_apache2_htpasswd
@@ -271,6 +275,42 @@ cake_ssh() {
     # Connect
     cake_log_message info "Executing: ssh ${ssh_user}@${ssh_ip}"
     ssh ${ssh_user}@${ssh_ip}
+}
+
+cake_shell() {
+    cake_shell_target=$2
+    cake_shell_connection_keyword=$3
+    cake_shell_command=$4
+    # Check if no arguments
+    if test -z "$cake_shell_target"; then
+        echo "$cake_prompt: Usage:   cake shell <host_or_group> <connection_type> \"<command\">"
+        echo "$cake_prompt: Example: cake shell cus_www_prod vpn \"shorewall restart\""
+        return 1
+    fi
+    # Check if target host or group exists
+    if ! grep -q $cake_shell_target /home/ansible/playbook/inventory/hosts; then
+        cake_log_message error "Host \"$cake_shell_target\" is not defined in /home/ansible/playbook/inventory/hosts, aborting!"
+        exit 1
+    fi
+    # Check connection option
+    if [[ "$cake_shell_connection_keyword" != "vpn" ]] && [[ "$cake_shell_connection_keyword" != "pub" ]]; then
+        cake_log_message error "Unknown connection option: \"$cake_shell_connection_keyword\". Possible connection options: vpn, pub"
+        exit 1
+    fi
+    # Check if cake_shell_command is defined
+    if test -z "$cake_shell_command"; then
+        cake_log_message error "Missing command as final argument, aborting!"
+        exit 1
+    fi
+    # Run ansible command
+    cake_log_message info "Executing: ansible -i inventory/$cake_shell_connection_keyword -m shell -a \"$cake_shell_command \""
+    ansible \
+        $cake_shell_target \
+        --verbose \
+        -i inventory/ \
+        -i inventory/$cake_shell_connection_keyword \
+        -m shell \
+        -a "$cake_shell_command"
 }
 
 cake_pwgen() {

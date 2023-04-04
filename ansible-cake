@@ -163,6 +163,10 @@ while [[ $# -gt 0 ]]; do
             cake_ssh $original_args
             exit $?
             ;;
+        shell)
+            cake_shell $original_args
+            exit $?
+            ;;
         pwgen)
             cake_pwgen $original_args
             exit $?
