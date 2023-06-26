@@ -25,6 +25,8 @@ CAKE_ARGUMENTS="
 --list-functions
 -nc
 --no-check
+-c
+--changes
 -s
 --search
 --tags
@@ -91,7 +93,7 @@ _cake_completions(){
     case "$prev" in
 
         # No further argument options available or completable
-        -d|--debug|-h|--help|-lf|--list-functions|-nc|--no-check|-t|--tags|-v|--verbose|-vv|--very-verbose|grep|setup)
+        -d|--debug|-h|--help|-lf|--list-functions|-nc|--no-check|-c|--changes|-t|--tags|-v|--verbose|-vv|--very-verbose|grep|setup)
             COMPREPLY=()
             return 0
             ;;

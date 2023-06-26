@@ -17,6 +17,7 @@ cake [-l|--limit target,target]           $(tput setaf 7)Limit ansible commands 
 cake [-t|--tags tag,tag]                  $(tput setaf 7)Limit ansible roles to only execute tasks matching the given tags$(tput sgr0)
 
 cake [-nc|--no-check]                     $(tput setaf 7)Disable ansible check mode (always on by default)$(tput sgr0)
+cake [-c|--changes]                       $(tput setaf 7)Display only changed tasks / hosts$(tput sgr0)
 
 cake [-v|--verbose]                       $(tput setaf 7)Verbose output$(tput sgr0)
 cake [-vv|--very-verbose]                 $(tput setaf 7)Very verbose output$(tput sgr0)
@@ -45,13 +46,15 @@ cake -s nginx
 
 $(tput setaf 7)# Run the function \"debug_ping\"$(tput sgr0)
 cake -f debug_ping
-cake -f 'debug ping'
 
 $(tput setaf 7)# Run the function \"provisioning_accept_ssh\" with the inventory \"inventory/pub.yml\"$(tput sgr0)
 cake -f provisioning_accept_ssh -i pub
 
 $(tput setaf 7)# Run a function and use --limit, --tags and --verbose$(tput sgr0)
-cake -l cus_www_prod_web --tags apt,config -v -f www_prod_web_apache2
+cake -f cus_www_prod_web -l cus_www_prod_web --tags apt,config -v
+
+$(tput setaf 7)# Run the function \"baseline_shorewall\" using --limit and only show changes$(tput sgr0)
+cake -f www_prod_web_apache2 -l cus_www_prod_web -c
 
 $(tput setaf 7)# Run a function with WITHOUT --check, where the console output is tee'd to a changelog file$(tput sgr0)
 cake -f 'util prod' -nc
@@ -171,6 +174,7 @@ execute() {
             # run the function
             export ANSIBLE_FORCE_COLOR=1
             export PY_COLORS=1
+            [[ "$CHANGES" == "True" ]] && export ANSIBLE_DISPLAY_OK_HOSTS=False
             echo
             $FUNCTION # $INVENTORY $CHECK $LIMIT $TAGS $VERBOSE
             # evaluate function results

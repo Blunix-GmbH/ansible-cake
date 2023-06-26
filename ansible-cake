@@ -95,6 +95,7 @@ cake_check_first_run
 
 ## PARSE ARGUMENTS
 CHECK="--check"
+CHANGES=""
 LIMIT=""
 FUNCTION=""
 INVENTORY=""
@@ -109,6 +110,10 @@ while [[ $# -gt 0 ]]; do
     case $key in
         -nc|--no-check)
             CHECK=""
+            shift; shift
+            ;;
+        -c|--changes)
+            CHANGES=True
             shift; shift
             ;;
         -l|--limit)
