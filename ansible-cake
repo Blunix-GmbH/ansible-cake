@@ -233,7 +233,7 @@ fi
 ## PROCESS ARGUMENTS
 
 # source ansible functions
-source_file /usr/local/src/ansible-cake/functions/ansible.sh
+source_file functions/ansible.sh
 if test -f /home/ansible/playbook/cake.conf.sh; then
     source /home/ansible/playbook/cake.conf.sh
 else
