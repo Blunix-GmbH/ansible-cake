@@ -233,11 +233,11 @@ fi
 ## PROCESS ARGUMENTS
 
 # source ansible functions
-source_file functions/ansible.sh
-if test -f cake.conf.sh; then
-    source cake.conf.sh
+source_file /usr/local/src/ansible-cake/functions/ansible.sh
+if test -f /home/ansible/playbook/cake.conf.sh; then
+    source /home/ansible/playbook/cake.conf.sh
 else
-    cake_log_message warning "No `pwd`/cake.conf.sh file found, skipping sourcing it"
+    cake_log_message warning "No /home/ansible/playbook/cake.conf.sh file found, skipping sourcing it"
 fi
 
 # search for function
