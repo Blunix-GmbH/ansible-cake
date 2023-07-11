@@ -95,7 +95,7 @@ cake_check_first_run
 
 ## PARSE ARGUMENTS
 CHECK="--check"
-CHANGES=""
+UNCHANGED="False"
 LIMIT=""
 FUNCTION=""
 INVENTORY=""
@@ -112,8 +112,8 @@ while [[ $# -gt 0 ]]; do
             CHECK=""
             shift; shift
             ;;
-        -c|--changes)
-            CHANGES=True
+        -p|--print-unchanged)
+            UNCHANGED=True
             shift; shift
             ;;
         -l|--limit)

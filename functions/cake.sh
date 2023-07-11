@@ -1,117 +1,6 @@
-# print usage
+# print usage / link to documentation
 usage() {
-    echo -e "
-$cake_prompt is a script for executing collections of BASH functions containing ansible-playbook or related commands.
-
-
-$(tput setaf 2)## AVAILABLE ARGUMENTS ##$(tput sgr0)
-
-cake [-h|--help]                          $(tput setaf 7)Print this help page$(tput sgr0)
-
-cake [-lf|--list-functions]               $(tput setaf 7)List all cake functions$(tput sgr0)
-cake [-s|--search string]                 $(tput setaf 7)Search all cake functions names for the given string$(tput sgr0)
-cake [-f|--function function_name]        $(tput setaf 7)Execute a given cake function$(tput sgr0)
-
-cake [-i|--inventory inventory_name]      $(tput setaf 7)Use the specified inventory (normally pub or vpn, default: vpn)$(tput sgr0)
-cake [-l|--limit target,target]           $(tput setaf 7)Limit ansible commands to a specific host, group or list hosts and groups$(tput sgr0)
-cake [-t|--tags tag,tag]                  $(tput setaf 7)Limit ansible roles to only execute tasks matching the given tags$(tput sgr0)
-
-cake [-nc|--no-check]                     $(tput setaf 7)Disable ansible check mode (always on by default)$(tput sgr0)
-cake [-c|--changes]                       $(tput setaf 7)Display only changed tasks / hosts$(tput sgr0)
-
-cake [-v|--verbose]                       $(tput setaf 7)Verbose output$(tput sgr0)
-cake [-vv|--very-verbose]                 $(tput setaf 7)Very verbose output$(tput sgr0)
-cake [-d|--debug]                         $(tput setaf 7)Debug output$(tput sgr0)
-
-cake setup                                $(tput setaf 7)Run initial setup steps when using cake the first time$(tput sgr0)
-
-cake ssh <host-string> [user] [vpn/pub]   $(tput setaf 7)SSH to a host matching <host-string> in inventory/hosts$(tput sgr0)
-                                          $(tput setaf 7)Default user: root, default connection: vpn$(tput sgr0)
-cake shell <host-or-group-string> [vpn/pub] \"[command]\" $(tput setaf 7)Run a command on a single or group of hosts matching <host-or-group-string> in inventory/hosts$(tput sgr0)
-cake pwgen <name>                         $(tput setaf 7)Generate a random password and save it in pass as <name>$(tput sgr0)
-cake log [grep-string]                    $(tput setaf 7)Browse and view changelog files. Use [grep-string] to limit logfile names matching it$(tput sgr0)
-cake roles [-u|-r]                        $(tput setaf 7)ansible-galaxy update roles (-u to update /usr/local/src/requirements.yml, -r to remove .imported_roles)$(tput sgr0)
-cake status [prom,borg,stat] [hosts]      $(tput setaf 7)Shows prometheus alerts, borg backups and ressource usage of all or, if specified, only given hosts (only complete inventory_hostname works)$(tput sgr0)
-cake grep [grep-string]                   $(tput setaf 7)recursively greps a string below inventory/, plays/, terraform/ and cake.conf.sh$(tput sgr0)
-
-
-
-$(tput setaf 2)## ANSIBLE / TERRAFORM EXAMPLES ##$(tput sgr0)
-
-$(tput setaf 7)# List all available functions$(tput sgr0)
-cake -lf
-
-$(tput setaf 7)# Search for a specific function$(tput sgr0)
-cake -s nginx
-
-$(tput setaf 7)# Run the function \"debug_ping\"$(tput sgr0)
-cake -f debug_ping
-
-$(tput setaf 7)# Run the function \"provisioning_accept_ssh\" with the inventory \"inventory/pub.yml\"$(tput sgr0)
-cake -f provisioning_accept_ssh -i pub
-
-$(tput setaf 7)# Run a function and use --limit, --tags and --verbose$(tput sgr0)
-cake -f cus_www_prod_web -l cus_www_prod_web --tags apt,config -v
-
-$(tput setaf 7)# Run the function \"baseline_shorewall\" using --limit and only show changes$(tput sgr0)
-cake -f www_prod_web_apache2 -l cus_www_prod_web -c
-
-$(tput setaf 7)# Run a function with WITHOUT --check, where the console output is tee'd to a changelog file$(tput sgr0)
-cake -f 'util prod' -nc
-
-
-$(tput setaf 2)## CAKE TOOLS RELATED EXAMPLES ##$(tput sgr0)
-
-$(tput setaf 7)# Before using cake the first time$(tput sgr0)
-cake setup
-
-$(tput setaf 7)# SSH to a specific host$(tput sgr0)
-cake ssh git-1 git pub
-
-$(tput setaf 7)# Restart shorewall on a group of hosts$(tput sgr0)
-cake shell cus_www_prod vpn \"shorewall restart\"
-
-$(tput setaf 7)# Generate a secure password named www_prod_apache2_htpasswd$(tput sgr0)
-cake pwgen www_prod_apache2_htpasswd
-
-$(tput setaf 7)# View changelog files$(tput sgr0)
-cake log
-
-$(tput setaf 7)# Grep changelog files for a specific string$(tput sgr0)
-cake log letsencrypt
-
-$(tput setaf 7)# ansible-galaxy update roles$(tput sgr0)
-cake roles
-
-$(tput setaf 7)# Show monitoring alerts and backups but not ressource usage of only selected instances$(tput sgr0)
-cake status \"back prom\" \"cus-util-prod-backup-1,cus-tool-prod-sentry-1\"
-
-$(tput setaf 7)# grep -r a string in the playbook files$(tput sgr0)
-cake grep \"some string\"
-
-
-$(tput setaf 2)## ADDITIONAL TOOLS ##$(tput sgr0)
-
-$(tput setaf 7)# Start a firefox browser with all of the utility stack WebUIs$(tput sgr0)
-browser
-
-$(tput setaf 7)# Start a ncurses GnuPG management tool$(tput sgr0)
-gpg-tui
-
-
-$(tput setaf 2)## TMUX TIPPS ##$(tput sgr0)
-
-CRTL b + c      $(tput setaf 7)Create a new window (workspace)$(tput sgr0)
-CRTL b + ,      $(tput setaf 7)Rename current window$(tput sgr0)
-CRTL b + 0..9   $(tput setaf 7)Switch to window 0 (default) up to 9$(tput sgr0)
-CRTL b + w      $(tput setaf 7)Choose window from list$(tput sgr0)
-
-CRTL b + %      $(tput setaf 7)Split screen vertically$(tput sgr0)
-CRTL b + \"      $(tput setaf 7)Split screen horizontally$(tput sgr0)
-Resize split    $(tput setaf 7)Drag split screen borders with mouse to resize$(tput sgr0)
-
-Copy Paste      $(tput setaf 7)Keep SHIFT pressed while selecting text or left / right clicking$(tput sgr0)
-"
+    echo -e "$cake_prompt $(tput setaf 2)cake documentation: https://man.blunix.com/getting-started/ansible-cake/$(tput sgr0)"
 }
 
 
@@ -174,7 +63,7 @@ execute() {
             # run the function
             export ANSIBLE_FORCE_COLOR=1
             export PY_COLORS=1
-            [[ "$CHANGES" == "True" ]] && export ANSIBLE_DISPLAY_OK_HOSTS=False
+            [[ "$UNCHANGED" == "True" ]] && export ANSIBLE_DISPLAY_OK_HOSTS=True || export ANSIBLE_DISPLAY_OK_HOSTS=False
             echo
             $FUNCTION # $INVENTORY $CHECK $LIMIT $TAGS $VERBOSE
             # evaluate function results
