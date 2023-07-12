@@ -83,7 +83,7 @@ baseline_ssh() {            ansible-playbook plays/baseline/ssh.yml $CAKE_ARGS; 
 baseline_mailrelay() {      ansible-playbook plays/baseline/mailrelay.yml $CAKE_ARGS; }
 baseline_ntp() {            ansible-playbook plays/baseline/ntp.yml $CAKE_ARGS; }
 baseline_atop() {           ansible-playbook plays/baseline/atop.yml $CAKE_ARGS; }
-baseline_letsencrypt() {    ansible-playbook plays/baseline/letsencrypt.yml $CAKE_ARGS; }
+baseline_letsencrypt() {    ANSIBLE_DISPLAY_OK_HOSTS=True ansible-playbook plays/baseline/letsencrypt.yml $CAKE_ARGS; }
 baseline_wireguard_mesh() { ansible-playbook plays/baseline/wireguard-mesh.yml $INVENTORY $CHECK $VERBOSE; }
 baseline_dnscrypt_proxy() { ansible-playbook plays/baseline/dnscrypt-proxy.yml $INVENTORY $CHECK $VERBOSE; }
 baseline_fail2ban() {       ansible-playbook plays/baseline/fail2ban.yml $CAKE_ARGS; }
