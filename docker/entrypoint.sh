@@ -65,6 +65,7 @@ fi
 # Install custom pip packages
 test -f /home/ansible/playbook/requirements.txt && \
     sudo su -l ansible -c "source /home/ansible/.virtualenvs/playbook/bin/activate 1>/dev/null; pip3 install -r /home/ansible/playbook/requirements.txt"
+
 # Install custom ansible roles
 test -f /home/ansible/playbook/requirements.yml && \
     sudo su -l ansible -c "source /home/ansible/.virtualenvs/playbook/bin/activate; \

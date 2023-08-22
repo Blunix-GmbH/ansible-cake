@@ -1,6 +1,6 @@
 # print usage / link to documentation
 usage() {
-    echo -e "$cake_prompt $(tput setaf 2)cake documentation: https://man.blunix.com/getting-started/ansible-cake/$(tput sgr0)"
+    echo -e "$cake_prompt $(tput setaf 2)Documentation: https://man.blunix.com/getting-started/ansible-cake/$(tput sgr0)"
 }
 
 
@@ -167,7 +167,7 @@ cake_ssh() {
     ssh_ip=$(grep $ssh_host /home/ansible/playbook/inventory/hosts | grep $ssh_connection_name | tr ' ' '\n' | grep $ssh_connection_name | cut -d '=' -f 2)
     # Connect
     cake_log_message info "Executing: ssh ${ssh_user}@${ssh_ip}"
-    ssh ${ssh_user}@${ssh_ip}
+    SSH_AUTH_SOCK=/ssh-agent ssh ${ssh_user}@${ssh_ip}
 }
 
 cake_shell() {

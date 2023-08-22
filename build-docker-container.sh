@@ -41,9 +41,15 @@ docker login git.blunix.com:5050
 tag=11.0.0
 # push to git.blunix.com
 docker tag  git.blunix.com:5050/ansible-tools/ansible-cake git.blunix.com:5050/ansible-tools/ansible-cake:\$tag
-docker push git.blunix.com:5050/ansible-tools/ansible-cake:\$tag
+while true; do
+    docker push git.blunix.com:5050/ansible-tools/ansible-cake:\$tag && break
+done
 # push to dockerhub
 docker tag  git.blunix.com:5050/ansible-tools/ansible-cake blunixgmbh/ansible-cake:\$tag
-docker push blunixgmbh/ansible-cake:\$tag
+while true; do
+    docker push blunixgmbh/ansible-cake:\$tag && break
+done
+
+
 
 EOF
