@@ -76,11 +76,9 @@ execute() {
 
             # Encrypt the changelog file
             if [[ "$CHECK" == "" ]]; then
-                # Generate a list of gpg2 public keys to encrypt the logfiles for
-                recipients=$(cat /home/ansible/playbook/.pass/password-store/.gpg-id | tr '\n' ' ')
-                gpg_argument_recipients=$(cat /home/ansible/playbook/.pass/password-store/.gpg-id | sed 's/^/--recipient /g' | tr '\n' ' ')
                 cake_log_message info "Encrypting changelog ${changelog_dirtime}/${changelog_log_name}"
-                gpg2 $gpg_argument_recipients --encrypt --armor $changelog_file
+                age -o $changelog_file.age $changelog_file
+                rm $changelog_file
             fi
             # ask how to proceed
             echo; read -n 1 -p "$cake_prompt ${result_color}EXIT $function_exit_code${clear_color} $FUNCTION $INVENTORY $CHECK $LIMIT $TAGS $VERBOSE | [r]run again [anykey]proceed: " repeat_function; echo
@@ -127,7 +125,7 @@ cake_setup() {
     test -f /home/ansible/playbook/.env.user || cp -v /home/ansible/playbook/.env.user.example /home/ansible/playbook/.env.user
     nano /home/ansible/playbook/.env.user
     source /usr/local/src/ansible-cake/functions/ansible.sh
-    gpg_import_public_keys
+    passage_import_public_keys
     .git/hooks/post-pull
 }
 
@@ -203,28 +201,32 @@ cake_shell() {
 
 cake_pwgen() {
     if test -z $2; then
-        cake_log_message error "Please specify the pass password name, aborting!"
+        cake_log_message error "Please specify the passage password name, aborting!"
         exit 1
-    elif test -f /home/ansible/playbook/.pass/password-store/$2.gpg; then
-        cake_log_message error "pass password file $2 already exists, aborting!"
+    elif test -f /home/ansible/playbook/.passage/store/$2.age; then
+        cake_log_message error "passage password file $2 already exists, aborting!"
         exit 1
     fi
     random_pw_length=$(( ( RANDOM % 32 ) + 32 ))
-    pwgen -sy --remove-chars=\"\'\` $random_pw_length 1 | pass insert -e $2
-    echo pass show $2
-    pass show $2
+    pwgen -sy --remove-chars=\"\'\` $random_pw_length 1 | passage insert -e $2
+    echo passage show $2
+    passage show $2
 }
 
 cake_log() {
     log_grep_string=$2
-    (cd /home/ansible/playbook/changelog/ && find * -type f | grep -v "\.asc$" | grep "$log_grep_string" | sed 's/.log$//g' | sort)
+    (cd /home/ansible/playbook/changelog/ && find */*.log.age -type f | grep "$log_grep_string" | sed 's/.log.age$//g' | sort)
     echo
     changelog_file_to_view=
-    until test -f "/home/ansible/playbook/changelog/${changelog_file_to_view}.log"; do
+    until test -f "/home/ansible/playbook/changelog/${changelog_file_to_view}.log.age"; do
         read -p "File to view: " changelog_file_to_view
-        test -f "/home/ansible/playbook/changelog/${changelog_file_to_view}.log" || echo "File not found, try again"
+        test -f "/home/ansible/playbook/changelog/${changelog_file_to_view}.log.age" || echo "File not found, try again"
     done
-    less --raw-control-chars /home/ansible/playbook/changelog/${changelog_file_to_view}.log
+    touch /dev/shm/.age.key
+    chmod 600 /dev/shm/.age.key
+    /home/ansible/go/bin/ssh-to-age -private-key -i $PASSAGE_IDENTITIES_FILE -o /dev/shm/.age.key
+    age --decrypt --identity /dev/shm/.age.key /home/ansible/playbook/changelog/${changelog_file_to_view}.log.age | less --raw-control-chars
+    rm -f /dev/shm/.age.key
 }
 
 cake_roles() {

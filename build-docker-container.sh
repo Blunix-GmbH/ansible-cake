@@ -32,13 +32,12 @@ fi
 #docker build --build-arg BUILD_FROM_HERE=$(date +%s) --progress=plain --file docker/Dockerfile --network host --ssh default -t "git.blunix.com:5050/ansible-tools/ansible-cake" .
 
 
-
 # Print how to publish
 cat << EOF
 # To publish run:
 
 docker login git.blunix.com:5050
-tag=11.0.0
+tag=11.0.1
 # push to git.blunix.com
 docker tag  git.blunix.com:5050/ansible-tools/ansible-cake git.blunix.com:5050/ansible-tools/ansible-cake:\$tag
 while true; do

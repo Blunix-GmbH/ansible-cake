@@ -27,7 +27,6 @@ EOF
 
 cat << EOF >> /home/ansible/.bashrc
 cd /home/ansible/playbook
-source "/home/ansible/.cargo/env"
 source "/home/ansible/.virtualenvs/playbook/bin/activate"
 source /etc/bash_completion.d/git-prompt
 source /etc/bash_completion.d/cake-prompt

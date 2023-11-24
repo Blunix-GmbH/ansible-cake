@@ -26,29 +26,21 @@ Thank you for your patience.
     sudo usermod -u $WORKSTATION_USER_ID -g $WORKSTATION_GROUP_ID ansible
 fi
 
-# Link dynamic inventory password-store
-rm -f /home/ansible/playbook/inventory/dynamic/password-store
-sudo -u ansible ln -v -s /usr/local/src/inventory-password-store /home/ansible/playbook/inventory/dynamic/password-store
+# Link dynamic inventory passage-store
+rm -f /home/ansible/playbook/inventory/dynamic/passage-store
+sudo -u ansible ln -v -s /usr/local/src/inventory-passage-store /home/ansible/playbook/inventory/dynamic/passage-store
 
 # Link .imported_roles
 rm -f /home/ansible/playbook/.imported_roles
 sudo -u ansible ln -v -s /usr/local/src/ansible-roles /home/ansible/playbook/.imported_roles
 
-# Copy git hooks
-sudo -u ansible mkdir -v -p /home/ansible/playbook/.git/hooks/
-sudo -u ansible cp -f -v /usr/local/src/ansible-cake/scripts/git-hook-pre-commit /home/ansible/playbook/.git/hooks/pre-commit
-sudo -u ansible cp -f -v /usr/local/src/ansible-cake/scripts/git-hook-post-pull /home/ansible/playbook/.git/hooks/post-pull
-sudo chown -v ansible:ansible /home/ansible/playbook/.git/hooks/pre-commit
-sudo chown -v ansible:ansible /home/ansible/playbook/.git/hooks/post-pull
-
 # Fix hostname lookup
 echo '127.0.0.1 ansible' | sudo tee -a /etc/hosts
 
-# OSX fixes for ssh and gpg agent sockets
+# OSX fixes for ssh agent socket
 # https://github.com/drud/ddev/blob/master/containers/ddev-ssh-agent/files/entry.sh#L42
 if [[ "$osx" == "true" ]]; then
    sudo apt-get -y install socat
-
    sudo -u ansible mkdir -p /tmp/.ssh-agent
    chmod 777 /tmp/.ssh-agent
    chown -R ansible:ansible /tmp/.ssh-agent
@@ -56,10 +48,6 @@ if [[ "$osx" == "true" ]]; then
    sudo -u ansible socat UNIX-LISTEN:/tmp/.ssh-agent/proxy-socket,perm=0666,fork UNIX-CONNECT:/tmp/.ssh-agent/socket &
    sudo -u ansible /bin/bash -c "exec /usr/bin/ssh-agent -a /tmp/.ssh-agent/socket -d &"
    sudo ln -s /tmp/.ssh-agent/socket /ssh-agent
-
-   sudo -u ansible mkdir -p /tmp/.gpg-agent
-#   sudo -u ansible socat UNIX-LISTEN:$HOME/.gnupg/S.gpg-agent.extra,perm=0666,fork UNIX-CONNECT:/home/ansible/.gnupg/S.gpg-agent &
-   sudo -u ansible socat UNIX-LISTEN:/home/ansible/.gnupg/S.gpg-agent.extra,perm=0666,fork UNIX-CONNECT:/home/ansible/.gnupg/S.gpg-agent &
 fi
 
 # Install custom pip packages

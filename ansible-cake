@@ -218,13 +218,13 @@ FUNCTION="$(sed 's/[ -.]/_/g' <<< ${FUNCTION_RAW})"
 
 # check inventory
 if [[ -z "$INVENTORY_RAW" ]]; then
-    INVENTORY="-i inventory/hosts -i inventory/dynamic/password-store/inventory.py -i inventory/vpn"
+    INVENTORY="-i inventory/hosts -i inventory/dynamic/passage-store/inventory.py -i inventory/vpn"
 else
     if ! [[ -f "inventory/$INVENTORY_RAW" ]]; then
         cake_log_message error "Given inventory file \"inventory/$INVENTORY_RAW\" does not exist, aborting!"
         exit 1
     else
-        INVENTORY="-i inventory/hosts -i inventory/dynamic/password-store/inventory.py -i inventory/$INVENTORY_RAW"
+        INVENTORY="-i inventory/hosts -i inventory/dynamic/passage-store/inventory.py -i inventory/$INVENTORY_RAW"
     fi
 fi
 

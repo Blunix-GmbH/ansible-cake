@@ -1,40 +1,36 @@
-## GPG
-gpg_import_public_keys() {
-    for gpg_key in `ls /home/ansible/playbook/.pass/gpg-keys/`; do
-        cake_log_message info "Importing gpg public key: $gpg_key"
-        gpg2 --import /home/ansible/playbook/.pass/gpg-keys/$gpg_key
-        gpg_key_name="$(echo $gpg_key | sed 's/.asc//g')"
-        if ! gpg2 --list-keys $gpg_key_name | grep ultimate >/dev/null 2>&1; then
-            cake_log_message info "You need to turst this key: $gpg_key"
-            cake_log_message info "Enter:   5 - y - quit"
-            read -p "$cake_prompt Press enter to continue " wait_to_press_enter
-            gpg2 --edit-key $gpg_key_name trust
-        fi
-        grep $gpg_key_name /home/ansible/playbook/.pass/password-store/.gpg-id >/dev/null 2>&1 || echo $gpg_key_name >> /home/ansible/playbook/.pass/password-store/.gpg-id
-        echo
+## PASSAGE
+passage_import_public_keys() {
+    if ! test -d $PASSAGE_SSH_PUB_DIR; then
+        echo "Please create and populate $PASSAGE_SSH_PUB_DIR, aborting!"
+    else
+        # Generate list of recipients for ssh keys
+        cat $PASSAGE_SSH_PUB_DIR/* > $PASSAGE_RECIPIENTS_FILE
+        chown ansible:ansible $PASSAGE_RECIPIENTS_FILE
+        chmod 600 $PASSAGE_RECIPIENTS_FILE
+        # Generate age format public keys from ssh public keys
+        ls $PASSAGE_SSH_PUB_DIR | grep '\.pub$' | while read passage_ssh_pub_key_file; do
+            cat $PASSAGE_SSH_PUB_DIR/$passage_ssh_pub_key_file | /home/ansible/go/bin/ssh-to-age -o $PASSAGE_AGE_PUB_DIR/$passage_ssh_pub_key_file
+        done
+        cat $PASSAGE_AGE_PUB_DIR/* > $PASSAGE_AGE_RECIPIENTS_FILE
+        chown ansible:ansible $PASSAGE_AGE_RECIPIENTS_FILE
+        chmod 600 $PASSAGE_AGE_RECIPIENTS_FILE
+    fi
+}
+
+passage_reencrypt_passwords() {
+    for age_file in `ls $PASSAGE_DIR`; do
+        passage mv $age_file ${age_file}_temp
+        passage mv ${age_file}_temp ${age_file}
     done
 }
 
-gpg_pass_reencrypt() {
-    ls /home/ansible/playbook/.pass/gpg-keys/ | sed 's/.asc$//g' > /home/ansible/playbook/.pass/password-store/.gpg-id
-    pass init --path=. $(cat /home/ansible/playbook/.pass/password-store/.gpg-id)
-}
-
-gpg_changelog_reencrypt() {
-    # Generate a list of gpg2 public keys to encrypt the logfiles for
-    recipients=$(cat /home/ansible/playbook/.pass/password-store/.gpg-id | tr '\n' ' ')
-    gpg_argument_recipients=$(cat /home/ansible/playbook/.pass/password-store/.gpg-id | sed 's/^/--recipient /g' | tr '\n' ' ')
-    # Reencrypt all logfiles
+passage_reencrypt_logfiles() {
+    age_recipients_list_arg=$(cat $PASSAGE_AGE_RECIPIENTS_FILE | sed 's/^/--recipient /g' | tr '\n' ' ')
     while read logfile; do
-            echo "Encrypting $logfile for $recipients"
-            gpg2 $gpg_argument_recipients --yes --encrypt --armor $logfile
-    done <<< $(find /home/ansible/playbook/changelog/ -type f | grep -v '\.asc$')
-}
-
-gpg_reencrypt() {
-    gpg_import_public_keys
-    gpg_pass_reencrypt
-    gpg_changelog_reencrypt
+        age --decrypt --identity $PASSAGE_IDENTITIES_FILE --output ${logfile}_temp $logfile
+        age $age_recipients_list_arg --output ${logfile} $logfile_temp
+        rm $logfile_temp
+    done <<< $(find /home/ansible/playbook/changelog/ -type f | grep '\.age$')
 }
 
 
@@ -182,7 +178,7 @@ debug_cake_tmux() {
     wait_tmux
 }
 
-debug_inventory_pass() {    inventory/dynamic/password-store/inventory.py --list; }
+debug_inventory_pass() {    inventory/dynamic/passage-store/inventory.py --list; }
 
 debug_groups() {            ansible localhost -m debug -a 'var=groups' $CAKE_ARGS; }
 debug_ips() {               grep 'nic_' ~/.ansible/tmp/fact-cache.json/*; }

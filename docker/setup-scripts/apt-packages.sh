@@ -45,6 +45,7 @@ apt-get -y upgrade
 apt-get -y install \
     apt-transport-https \
     autogen \
+    age \
     build-essential \
     bind9-host \
     curl \
@@ -63,7 +64,6 @@ apt-get -y install \
     nano \
     net-tools \
     nmap \
-    pass \
     python3 \
     python3-dev \
     python3-pip \
@@ -74,6 +74,7 @@ apt-get -y install \
     software-properties-common \
     tcpdump \
     tmux \
+    tree \
     unattended-upgrades \
     unzip \
     vim-nox \
