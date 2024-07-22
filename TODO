@@ -1,0 +1,7 @@
+
+# cake TODO
+
+#- source .env -> Error connecting to agent: No such file or directory <- restore some of the stuff from cake repo
+#  - start ssh-agent in cake
+#- cake ssh is fucking around even with new ssh agent started inside cake
+
