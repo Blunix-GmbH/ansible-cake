@@ -7,7 +7,7 @@ set -e -x
 
 
 # Setup ssh known_hosts for git clone
-mkdir -m 700 /root/.ssh
+mkdir -p -m 700 /root/.ssh
 touch -m 600 /root/.ssh/known_hosts
 ssh-keyscan git.blunix.com > /root/.ssh/known_hosts
 

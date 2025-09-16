@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.0.0-experimental
 
-FROM debian:bullseye
+FROM debian:trixie
 LABEL maintainer="Blunix GmbH riot/element chat: @blunix:matrix.org"
 
 
@@ -31,9 +31,6 @@ RUN /usr/local/src/ansible-cake/docker/setup-scripts/passage.sh
 
 COPY docker/setup-scripts/dynamic-inventory-passage-store.sh /usr/local/src/ansible-cake/docker/setup-scripts/dynamic-inventory-passage-store.sh
 RUN /usr/local/src/ansible-cake/docker/setup-scripts/dynamic-inventory-passage-store.sh
-
-COPY docker/setup-scripts/browser.sh /usr/local/src/ansible-cake/docker/setup-scripts/browser.sh
-RUN /usr/local/src/ansible-cake/docker/setup-scripts/browser.sh
 
 ARG REBUILD_FROM_HERE=rebuild-from-here-6
 

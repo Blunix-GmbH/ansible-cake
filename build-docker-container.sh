@@ -20,11 +20,11 @@ if [[ "$1" == "-s" ]]; then
         docker stop $id
         docker rm $id
     done
-    docker build --progress=plain --file docker/Dockerfile --network host --no-cache --ssh default -t "git.blunix.com:5050/ansible-tools/ansible-cake" .
+    docker build --platform=linux/amd64 --progress=plain --file docker/Dockerfile --network host --no-cache --ssh default -t "git.blunix.com:5050/ansible-tools/ansible-cake" .
 
 # Build with cache
 else
-    docker build --progress=plain --file docker/Dockerfile --network host --ssh default -t "git.blunix.com:5050/ansible-tools/ansible-cake" .
+    docker build --platform=linux/amd64 --progress=plain --file docker/Dockerfile --network host --ssh default -t "git.blunix.com:5050/ansible-tools/ansible-cake" .
 
 fi
 

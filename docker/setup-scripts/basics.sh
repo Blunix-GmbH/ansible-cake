@@ -7,6 +7,8 @@ set -e -x
 
 
 # Create ansible user and add to sudo group
+apt-get update
+apt-get -y install adduser
 adduser \
     --shell /bin/bash \
     --gecos "Ansible user" \
