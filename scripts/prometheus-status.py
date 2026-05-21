@@ -10,22 +10,21 @@ import requests
 import re
 import time
 import sys
+import subprocess
 from operator import itemgetter
 from os import environ
 from sty import fg, bg, ef, rs
 
 
 
-# Get users username
+# ENV Variables
 prometheus_server_user = environ['cake_ssh_username']
+ssh_secret_key_path = environ['PASSAGE_IDENTITIES_FILE']
+passage_store_path = environ['PASSAGE_STORE_DIR']
 
-# Get users password from password store
-gnupg_directory = "/home/ansible/.gnupg"
-gpg = gnupg.GPG(gnupghome=gnupg_directory)
-gpg_humans_pass_file_path = "/home/ansible/playbook/.pass/password-store/humans_" + prometheus_server_user.replace('.', '') + "_pass.gpg"
-gpg_humans_pass_file = open(gpg_humans_pass_file_path, "rb")
-prometheus_server_password = str(gpg.decrypt_file(gpg_humans_pass_file)).strip()
-gpg_humans_pass_file.close()
+# Get users password from passage store
+prometheus_server_password_path = passage_store_path + '/humans_' + prometheus_server_user.replace('.', '') + "_pass.age"
+prometheus_server_password = subprocess.run(['/usr/bin/age', '--decrypt', '--identity', ssh_secret_key_path, prometheus_server_password_path], check=True, text=True, capture_output=True).stdout.strip()
 
 # Get prometheus server URLs
 prometheus_server_host = "monitoring." + environ['company_internal_domain']

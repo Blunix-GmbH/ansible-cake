@@ -5,7 +5,6 @@ python-gnupg
 pur
 yamllint
 molecule
-molecule-vagrant
 python-gitlab
 
 # for prometheus monitoring script

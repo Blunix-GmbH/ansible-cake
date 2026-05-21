@@ -23,18 +23,20 @@ set -e -x
 # Setup sources.list
 apt-get update
 apt-get -y install ca-certificates
-cat << EOF > /etc/apt/sources.list
-deb https://ftp.debian.org/debian bullseye main
-deb-src https://ftp.debian.org/debian bullseye main
+cat << EOF > /etc/apt/sources.list.d/debian.sources
+Types: deb
+# https://snapshot.debian.org/archive/debian/20250908T000000Z
+URIs: https://deb.debian.org/debian
+Suites: trixie trixie-updates
+Components: main
+Signed-By: /usr/share/keyrings/debian-archive-keyring.pgp
 
-deb https://security.debian.org/debian-security bullseye-security main
-deb-src https://security.debian.org/debian-security bullseye-security main
-
-deb https://ftp.debian.org/debian bullseye-updates main
-deb-src https://ftp.debian.org/debian bullseye-updates main
-
-deb https://ftp.debian.org/debian bullseye-backports main
-deb-src https://ftp.debian.org/debian bullseye-backports main
+Types: deb
+# https://snapshot.debian.org/archive/debian-security/20250908T000000Z
+URIs: https://deb.debian.org/debian-security
+Suites: trixie-security
+Components: main
+Signed-By: /usr/share/keyrings/debian-archive-keyring.pgp
 EOF
 
 
@@ -57,21 +59,22 @@ apt-get -y install \
     haveged \
     iputils-ping \
     ipcalc \
+    jq \
     locate \
     lsof \
     man \
     nano \
     net-tools \
     nmap \
-    pass \
+    age \
+    tree \
     python3 \
     python3-dev \
     python3-pip \
-    python-setuptools \
+    python3-setuptools \
     pwgen \
     rename \
     rsync \
-    software-properties-common \
     tcpdump \
     tmux \
     unattended-upgrades \

@@ -7,6 +7,8 @@ set -e -x
 
 
 # Create ansible user and add to sudo group
+apt-get update
+apt-get -y install adduser
 adduser \
     --shell /bin/bash \
     --gecos "Ansible user" \
@@ -23,14 +25,16 @@ echo 'root ALL = (ALL) NOPASSWD: ALL' >> /etc/sudoers
 # Setup nice colors for bash
 cat << EOF >> /root/.bashrc
 PS1="\[\$(tput bold)\]\[\033[38;5;39m\]\u\[\$(tput sgr0)\]\[\033[38;5;15m\]@\[\033[38;5;82m\]cake\[\$(tput sgr0)\] \[\033[38;5;226m\]\w\[\$(tput sgr0)\]\[\033[38;5;15m\] \\\$ \[\$(tput sgr0)\]"
+export EDITOR=nano
+alias nano="nano -$"
 EOF
 
 cat << EOF >> /home/ansible/.bashrc
 cd /home/ansible/playbook
-source "/home/ansible/.cargo/env"
 source "/home/ansible/.virtualenvs/playbook/bin/activate"
 source /etc/bash_completion.d/git-prompt
 source /etc/bash_completion.d/cake-prompt
+source /usr/share/bash-completion/completions/passage
 export GIT_PS1_SHOWCOLORHINTS=1
 export GIT_PS1_SHOWDIRTYSTATE=1
 

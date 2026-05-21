@@ -43,6 +43,8 @@ CAKE_HELPERS="
 setup
 ssh
 shell
+terraform
+terraform-destroy
 pwgen
 log
 roles
@@ -67,8 +69,8 @@ _cake_completions(){
     local cake_hosts_and_groups=$(cat $playbook_base_path/inventory/hosts | egrep 'nic_wg_mesh_ip|^\[' | cut -d ' ' -f 1 | sed -e 's/\[//g' -e 's/:.*//g' -e 's/\]//g' | sort)
     local cake_hosts_and_groups_and_all=$(echo $cake_hosts_and_groups | sed '$aall')
     local cake_hosts=$(cat $playbook_base_path/inventory/hosts | egrep 'nic_wg_mesh_ip' | cut -d ' ' -f 1 | sort)
-    local cake_passwords=$(ls -1 $playbook_base_path/.pass/password-store/ | sed 's/.gpg//g' | sort)
-    local cake_changelogs=$(find $playbook_base_path/changelog | sed -e 's@changelog/@@g' -e 's@.asc^@@g' | sort)
+    local cake_passwords=$(ls -1 $playbook_base_path/.passage/store/ | sed 's/.age//g' | sort)
+    local cake_changelogs=$(find $playbook_base_path/changelog | sed -e 's@changelog/@@g' -e 's@.age^@@g' | sort)
 
 
     # cake ssh has a second and third argument
@@ -77,10 +79,22 @@ _cake_completions(){
             COMPREPLY=( $( compgen -W "vpn pub" -- $word ) )
             return 0
         ;;
+        terraform)
+            COMPREPLY=( $( compgen -W "-l --limit" -- $word ) )
+            return 0
+        ;;
+        terraform-destroy)
+            COMPREPLY=( $( compgen -W "-l --limit" -- $word ) )
+            return 0
+        ;;
     esac
     case "$prev2" in
         ssh)
             COMPREPLY=( $( compgen -W "$cake_ssh_username root" -- $word ) )
+            return 0
+            ;;
+        terraform)
+            COMPREPLY=( $( compgen -W "-g --ghost" -- $word ) )
             return 0
             ;;
         shell)
@@ -93,7 +107,7 @@ _cake_completions(){
     case "$prev" in
 
         # No further argument options available or completable
-        -d|--debug|-h|--help|-lf|--list-functions|-nc|--no-check|-c|--changes|-t|--tags|-v|--verbose|-vv|--very-verbose|grep|setup)
+        -d|--debug|-h|--help|-lf|--list-functions|-nc|--no-check|-c|--changes|-g|--ghost|-t|--tags|-v|--verbose|-vv|--very-verbose|grep|setup)
             COMPREPLY=()
             return 0
             ;;

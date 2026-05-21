@@ -7,8 +7,8 @@ set -e -x
 
 
 # Variables
-terraform_versions=(0.13.0 1.2.0)
-terraform_default_version=0.13.0
+terraform_versions=(1.5.7 1.14.3)
+terraform_default_version=1.5.7
 
 
 # Install terraform versions
@@ -23,3 +23,7 @@ done
 
 # Set default terraform version
 ln -sf /usr/local/bin/terraform_${terraform_default_version} /usr/local/bin/terraform
+
+# Setup the terraform output parsing script
+chown -v root:root /usr/local/src/parse-terraform-output-to-inventory-hosts.py
+chmod -v 755 /usr/local/src/parse-terraform-output-to-inventory-hosts.py
