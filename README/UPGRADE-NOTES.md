@@ -5,13 +5,13 @@ Follow these steps to use later versions of ansible-cake.
 To change the version of ansible-cake in your playbook, edit `playbook/start-cake.sh` line 8:
 
 ```
-cake_container_image_tag="11.2.3"
+cake_container_image_tag="13.2.3"
 ```
 
 
 
 
-## 11.0.1 -> 11.0.2
+## 13.0.1 -> 13.0.2
 
 #### Update ansible.cfg
 
@@ -33,7 +33,7 @@ export PASSAGE_IDENTITIES_FILE=${SSH_PRIVATE_KEY_PATH:-/home/ansible/.ssh/id_ed2
 
 
 
-## 11.0.0 -> 11.0.1
+## 13.0.0 -> 13.0.1
 
 #### Update .env.user
 

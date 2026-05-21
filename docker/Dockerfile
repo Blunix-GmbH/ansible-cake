@@ -17,6 +17,7 @@ COPY docker/setup-scripts/apt-packages.sh /usr/local/src/ansible-cake/docker/set
 RUN  /usr/local/src/ansible-cake/docker/setup-scripts/apt-packages.sh
 
 COPY docker/setup-scripts/terraform.sh /usr/local/src/ansible-cake/docker/setup-scripts/terraform.sh
+COPY docker/setup-scripts/templates/parse-terraform-output-to-inventory-hosts.py /usr/local/src/parse-terraform-output-to-inventory-hosts.py
 RUN /usr/local/src/ansible-cake/docker/setup-scripts/terraform.sh
 
 COPY docker/setup-scripts/pip-packages.sh /usr/local/src/ansible-cake/docker/setup-scripts/pip-packages.sh
@@ -25,6 +26,9 @@ RUN /usr/local/src/ansible-cake/docker/setup-scripts/pip-packages.sh
 
 COPY docker/setup-scripts/golang.sh /usr/local/src/ansible-cake/docker/setup-scripts/golang.sh
 RUN /usr/local/src/ansible-cake/docker/setup-scripts/golang.sh
+
+COPY docker/setup-scripts/ionosctl.sh /usr/local/src/ansible-cake/docker/setup-scripts/ionosctl.sh
+RUN /usr/local/src/ansible-cake/docker/setup-scripts/ionosctl.sh
 
 COPY docker/setup-scripts/passage.sh /usr/local/src/ansible-cake/docker/setup-scripts/passage.sh
 RUN /usr/local/src/ansible-cake/docker/setup-scripts/passage.sh

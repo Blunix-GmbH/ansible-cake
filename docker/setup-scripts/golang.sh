@@ -6,7 +6,7 @@ set -e -x
 
 
 # Golang version
-golang_version="1.25.1"
+golang_version="1.25.5"
 
 
 

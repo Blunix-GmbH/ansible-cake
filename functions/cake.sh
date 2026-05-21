@@ -1,13 +1,13 @@
 # print usage / link to documentation
 usage() {
-    echo -e "$cake_prompt $(tput setaf 2)Documentation: https://man.blunix.com/getting-started/ansible-cake/$(tput sgr0)"
+    echo -e "$cake_prompt $(tput setaf 2)Documentation: https://www.blunix.com/manual/13/getting-started/ansible-cake/$(tput sgr0)"
 }
 
 
 # First run check
 cake_check_first_run() {
     if [[ "$git_username" == "EDITME" ]]; then
-        cake_log_message error "This seems to be the first time you run cake. Please run \`cake setup\` first, aborting!"
+        cake_log_message error "This seems to be the first time you run cake (your git_username is EDITME in .env.user). Please run \`cake setup\` first, aborting!"
         exit 1
     fi
 
@@ -162,7 +162,7 @@ cake_ssh() {
         ssh_user=root
     fi
     # Find IP
-    ssh_ip=$(grep $ssh_host /home/ansible/playbook/inventory/hosts | grep $ssh_connection_name | tr ' ' '\n' | grep $ssh_connection_name | cut -d '=' -f 2)
+    ssh_ip=$(grep $ssh_host /home/ansible/playbook/inventory/hosts | grep $ssh_connection_name | tr ' ' '\n' | grep $ssh_connection_name | cut -d '=' -f 2 | head -n 1)
     # Connect
     cake_log_message info "Executing: ssh ${ssh_user}@${ssh_ip}"
     SSH_AUTH_SOCK=/ssh-agent ssh ${ssh_user}@${ssh_ip}
@@ -230,18 +230,8 @@ cake_log() {
 }
 
 cake_roles() {
-    roles_arguments=$@
-    if [[ "$roles_arguments" =~ "-r" ]]; then
-        cake_log_message info "Removing /usr/local/src/ansible-roles/*"
-        rm -rf /usr/local/src/ansible-roles/*
-    fi
-    if [[ "$roles_arguments" =~ "-u" ]]; then
-        cake_log_message info "Downloading /usr/local/src/ansible-requirements.yml"
-        sudo wget -O /usr/local/src/ansible-requirements.yml https://git.blunix.com/ansible-playbooks/requirements.yml/-/raw/master/requirements.yml
-    fi
-    cake_log_message info "Running ansible-galaxy install"
-    ansible-galaxy install --ignore-errors -r /usr/local/src/ansible-requirements.yml
-    test -f /home/ansible/playbook/requirements.yml && ansible-galaxy install --ignore-errors -r /home/ansible/playbook/requirements.yml
+    ! test -f /home/ansible/playbook/requirements.yml && cake_log_message error "No /home/ansible/playbook/requirements.yml found"
+    ansible-galaxy install --ignore-errors -r /home/ansible/playbook/requirements.yml
 }
 
 cake_status() {
@@ -268,4 +258,124 @@ cake_status() {
 cake_grep() {
     grep_string=$2
     grep -ri --color "$grep_string" /home/ansible/playbook/inventory /home/ansible/playbook/plays /home/ansible/playbook/terraform /home/ansible/playbook/cake.conf.sh
+}
+
+
+# Run terraform like this:
+# cake terraform --limit "util,cus-www-prod-web-1,cus_dev_prod"
+# Currently the -l|--limit only supports inventory_hostnames, NOT groups!! TODO
+cake_terraform() {
+
+    # Process ghost mode
+    # arg_ghost="$2"
+    # tf_ghost=
+    # [[ "$arg_ghost" == "ghost" ]] && tf_ghost="ghost"
+
+    # Iterate terraform configs
+    tf_root=/home/ansible/playbook/terraform
+
+    # Define main.tf path file
+    tf_main="$tf_root/main.tf"
+
+    # process --limit arguments
+    # Works only with --limit 'cus-www-prod-web-1,cus-www-prod-web-2', not with groups!
+    enabled_hosts=()
+    targets=()
+    arg_enabled_servers=()
+    if [[ -n "$LIMIT" ]]; then
+        while IFS= read -r host_dashed <&3; do
+            host_underscored=${host_dashed//-/_}
+            enabled_hosts+=("\"$host_dashed\"")
+            # ionos cube server
+            if grep "$host_underscored" "$tf_main" | grep -q ionoscloud_cube_server; then
+                targets+=("-target=ionoscloud_cube_server.${host_underscored}")
+                # ionos cube servers can not have volumes
+            # ionos cloud server
+            elif grep "$host_underscored" "$tf_main" | grep -q ionoscloud_server; then
+                targets+=("-target=ionoscloud_server.${host_underscored}")
+                # ionos volumes
+                volume_name=$(awk -v pat="$host_underscored" '$0 ~ "ionoscloud_volume.*" pat {gsub(/"/,"",$3); print $3; exit}' "$tf_root/volumes.tf")
+                [ -n "$volume_name" ] && targets+=("-target=ionoscloud_volume.${volume_name}")
+            # hcloud server
+            elif grep "$host_underscored" "$tf_main" | grep -q hcloud_server; then
+                targets+=("-target=hcloud_server.${host_underscored}")
+                # hcloud volumes
+                volume_name=$(awk -v pat="$host_underscored" '$0 ~ "hcloud_volume.*" pat {gsub(/"/,"",$3); print $3; exit}' "$tf_root/volumes.tf")
+                [ -n "$volume_name" ] && targets+=("-target=hcloud_volume.${volume_name}")
+            # proxmox server
+            elif grep "$host_underscored" "$tf_main" | grep -q proxmox_server; then
+                targets+=("-target=proxmox_server.${host_underscored}")
+                # proxmox volumes
+                volume_name=$(awk -v pat="$host_underscored" '$0 ~ "proxmox_volume.*" pat {gsub(/"/,"",$3); print $3; exit}' "$tf_root/volumes.tf")
+                [ -n "$volume_name" ] && targets+=("-target=proxmox_volume.${volume_name}")
+            # no such hosting provider
+            else
+                cake_log_message error "grep $host_underscored $tf_main did not show any results"
+            fi
+        done 3< <(echo $LIMIT | sed 's/--limit //g' | tr ',' '\n')
+        # parse terraform enabled_servers variable argument
+        arg_enabled_servers=(-var=enabled_servers=[$(IFS=,; echo "${enabled_hosts[*]}")])
+    fi
+
+    # Run terraform init
+    cake_log_message info "terraform init $tf_ghost"
+    /usr/local/bin/terraform \
+        -chdir="$tf_root" \
+        init
+
+    # Run terraform destroy
+    if [[ "$TERRAFORM_DESTROY" == "true" ]]; then
+        set -x
+        /usr/local/bin/terraform  \
+            -chdir="$tf_root" \
+            destroy \
+                -state="$tf_root/terraform.tfstate" \
+                "${arg_enabled_servers[@]}" \
+                "${targets[@]}"
+        set +x 2>&1 >/dev/null
+        exit $?
+    fi
+
+    # Run terraform apply
+    cake_log_message info "terraform apply $tf_ghost"
+    set -x
+    /usr/local/bin/terraform  \
+        -chdir="$tf_root" \
+        apply \
+            -state="$tf_root/terraform.tfstate" \
+            "${arg_enabled_servers[@]}" \
+            "${targets[@]}"
+    set +x 2>&1 >/dev/null
+
+    # Run terraform apply -refresh-only so we don't get empty {} terraform outout - output
+    cake_log_message info "terraform apply -refresh-only $tf_ghost"
+    /usr/local/bin/terraform \
+        -chdir="$tf_root" \
+        apply \
+            -refresh-only \
+            -input=false \
+            -auto-approve \
+            -state="$tf_state" \
+            "${arg_enabled_servers[@]}"
+
+    # terraform output
+    cake_log_message info "terraform output $tf_ghost"
+    /usr/local/bin/terraform \
+        -chdir="$tf_root" \
+        output \
+            -state="$tf_state" \
+            -json \
+    > "$tf_root/output.json"
+    [[ "$(cat $tf_root/output.json)" == "{}" ]] && cake_log_message error "TERRAFORM OUTPUT RETURNED EMPTY JSON ({})"
+
+    # Remove old inventory/hosts and parse terraform output json into new inventory/hosts
+    cake_log_message info "parse terraform output into inventory/hosts $tf_ghost"
+    inventory_path=/home/ansible/playbook/inventory/hosts
+    rm -f $inventory_path
+    cat $tf_root/output.json | /usr/local/src/parse-terraform-output-to-inventory-hosts.py > $inventory_path
+    # Make sure inventory/hosts exists and is non-empty
+    if [[ ! -f "$inventory_path" || ! -s "$inventory_path" ]]; then
+        cake_log_message error "INVENTORY/HOSTS WAS NOT GENERATED AT $inventory_path"
+    fi
+
 }

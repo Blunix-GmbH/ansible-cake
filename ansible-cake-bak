@@ -1,0 +1,284 @@
+#!/bin/bash
+#
+# ansible-cake script
+#
+# Used to execute ansible commands in a Docker container in a tmux.
+
+
+## INIT
+
+# Fail on errors and errors of commands before pipes
+# set -e
+# set -o pipefail
+
+# Preserve original arguments
+original_command="$0 $@"
+original_args="$@"
+
+
+
+## VARIABLES
+
+# Source personal vairables
+source /home/ansible/playbook/.env.user
+
+# username for changelog
+cake_username=${cake_username:-anonymous.user}
+
+# cake prompt color scheme
+cake_prompt="$(echo -e '\e[92mc\e[93ma\e[91mk\e[94me\e[0m')"   # for dark theme
+# cake_prompt="$(echo -e '\e[32mc\e[33ma\e[31mk\e[34me\e[0m')" # for light theme
+# cake_prompt="$(echo cake)"                                   # no colors
+
+# no need to modify the following in most cases
+cake_script_path=/usr/local/src/ansible-cake
+current_date=$(date --universal "+%Y-%m-%d")
+current_time=$(date --universal "+%H-%M-%S")
+playbook_dir=/home/ansible/playbook
+changelog_dirtime=${current_date}
+changelog_dir=${playbook_dir}/changelog/${changelog_dirtime}
+# where to find the virtualenv
+virtualenv_source_path="/home/ansible/.virtualenvs/playbook/bin/activate"
+# source virtualenv variables
+source $virtualenv_source_path
+
+
+
+## LOG FUNCTION
+cake_log_message() {
+    level=$1
+    message=$2
+    if [[ "$level" == "clear" ]]; then
+        echo "$cake_prompt $message"
+    elif [[ "$level" == "debug" ]]; then
+        echo "$cake_prompt ${yellow_color}DEBUG${clear_color} $message"
+    elif [[ "$level" == "info" ]]; then
+        echo "$cake_prompt ${green_color}INFO${clear_color} $message"
+    elif [[ "$level" == "warn" ]] || [[ "$level" == "warning" ]]; then
+        echo "$cake_prompt ${purple_color}WARN${clear_color} $message"
+    elif [[ "$level" == "error" ]]; then
+        echo "$cake_prompt ${red_color}ERROR${clear_color} $message"
+    else
+        echo "$cake_prompt ${red_color}UNKNOWN{clear_color} Undefined log level provided: $level."
+        echo "$cake_prompt ${red_color}UNKNOWN{clear_color} Provided log message: $message"
+    fi
+}
+
+
+## ENFORCE TMUX
+if ! tmux has-session -t ansible-cake 2>/dev/null; then
+    tmux new-session -d -s ansible-cake
+    tmux select-layout -t ansible-cake.0 even-vertical
+    tmux set -t ansible-cake.0 -g mouse on
+    tmux set -t ansible-cake.0 -g status off
+    tmux set -t ansible-cake.0 -g history-limit 999999999
+    tmux send-keys -t ansible-cake.0 "source /home/ansible/.virtualenvs/playbook/bin/activate 1>/dev/null; cd $playbook_dir; source .env.user; source .env; test -f $SSH_PRIVATE_KEY_PATH && ssh-add $SSH_PRIVATE_KEY_PATH; $original_command; source /home/ansible/.bashrc" ENTER
+    tmux attach-session -t ansible-cake
+    exit
+fi
+
+
+## SOURCE CONFIG FILES
+source_file() {
+  source_filename=$1
+  if ! test -f $cake_script_path/$source_filename; then
+      cake_log_message error "Unable to source \"$cake_script_path/$source_filename\", aborting!"
+      exit 1
+  else
+      source $cake_script_path/$source_filename
+  fi
+
+}
+source_file functions/cake.sh
+cake_check_first_run
+
+
+## PARSE ARGUMENTS
+CHECK="--check"
+UNCHANGED="False"
+LIMIT=""
+FUNCTION=""
+GHOST=""
+INVENTORY=""
+SEARCH=""
+LIST=""
+VERBOSE=""
+DEBUG=""
+HELP=""
+POSITIONAL=()
+while [[ $# -gt 0 ]]; do
+    key="$1"
+    case $key in
+        -nc|--no-check)
+            CHECK=""
+            shift; shift
+            ;;
+        -p|--print-unchanged)
+            UNCHANGED=True
+            shift; shift
+            ;;
+        -l|--limit)
+            LIMIT="--limit $2"
+            shift; shift
+            ;;
+        -t|--tags)
+            TAGS="--tags $2"
+            shift; shift
+            ;;
+        -f|--function)
+            FUNCTION_RAW="$2"
+            shift; shift
+            ;;
+        -i|--inventory)
+            INVENTORY_RAW="$2"
+            shift; shift
+            ;;
+        -s|--search)
+            SEARCH="$2"
+            shift; shift
+            ;;
+        -lf|--list-functions)
+            LIST="True"
+            shift
+            ;;
+        -g|--ghost)
+            GHOST="True"
+            shift
+            ;;
+        -v|--verbose)
+            VERBOSE="-v"
+            shift
+            ;;
+        -vv|--very-verbose)
+            VERBOSE="-vv"
+            shift
+            ;;
+        -d|--debug)
+            VERBOSE="-vvv"
+            shift
+            ;;
+        -h|--help)
+            HELP="True"
+            shift
+            ;;
+        setup)
+            cake_setup
+            exit $?
+            ;;
+        status)
+            cake_status $original_args
+            exit $?
+            ;;
+        ssh)
+            cake_ssh $original_args
+            exit $?
+            ;;
+        shell)
+            cake_shell $original_args
+            exit $?
+            ;;
+        pwgen)
+            cake_pwgen $original_args
+            exit $?
+            ;;
+        log)
+            cake_log $original_args
+            exit $?
+            ;;
+        roles)
+            cake_roles $original_args
+            exit $?
+            ;;
+        terraform)
+            test -z "$LIMIT" && cake_log_message error "$0 terraform only works like this: $0 -l <comma seperated list of servers and groups> -g terraform" && exit 1
+            cake_terraform $original_args
+            shift; shift
+            ;;
+        terraform-destroy)
+            test -z "$LIMIT" && cake_log_message error "$0 terraform-destroy only works like this: $0 -l <comma seperated list of servers and groups> -g terraform-destroy" && exit 1
+            cake_terraform_destroy $original_args
+            ;;
+        grep)
+            cake_grep $original_args
+            exit $?
+            ;;
+        *)
+            POSITIONAL+=("$1")
+            cake_log_message error "No such argument, aborting!"
+            usage
+            exit 1
+    esac
+done
+set -- "${POSITIONAL[@]}"
+
+
+
+## CHECK ARGUMENTS
+
+# print help
+if ! test -z "$HELP"; then
+    usage; exit 0
+# print usage for no arguments
+elif test -z "$original_args"; then
+    usage; exit 1
+# check if arguments are complete
+elif test -z "$FUNCTION_RAW" && test -z "$SEARCH" && test -z "$LIST"; then
+    cake_log_message error "Missing -f or -s or -l argument, aborting!"
+    usage; exit 1
+fi
+
+# cleanup function name
+FUNCTION="$(sed 's/[ -.]/_/g' <<< ${FUNCTION_RAW})"
+
+# check inventory
+if [[ -z "$INVENTORY_RAW" ]]; then
+    # Choose vpn by default
+    if [[ "$GHOST" == "True" ]]; then
+        INVENTORY="-i inventory/hosts -i inventory/dynamic/passage-store/inventory.py -i inventory/vpn-ghost"
+    else
+        INVENTORY="-i inventory/hosts -i inventory/dynamic/passage-store/inventory.py -i inventory/vpn"
+    fi
+else
+    # Check if cli specified flag (inventory file) exists
+    if ! [[ -f "inventory/$INVENTORY_RAW" ]]; then
+        cake_log_message error "Given inventory file \"inventory/$INVENTORY_RAW\" does not exist, aborting!"
+        exit 1
+    else
+        if [[ "$GHOST" == "True" ]] &&; then
+            INVENTORY="-i inventory/hosts -i inventory/dynamic/passage-store/inventory.py -i inventory/${INVENTORY_RAW}-ghost"
+        else
+            INVENTORY="-i inventory/hosts -i inventory/dynamic/passage-store/inventory.py -i inventory/$INVENTORY_RAW"
+        fi
+    fi
+fi
+
+
+
+## PROCESS ARGUMENTS
+
+# source ansible functions
+source_file functions/ansible.sh
+if test -f /home/ansible/playbook/cake.conf.sh; then
+    source /home/ansible/playbook/cake.conf.sh
+else
+    cake_log_message warning "No /home/ansible/playbook/cake.conf.sh file found, skipping sourcing it"
+fi
+
+# search for function
+if ! test -z "$SEARCH"; then
+    search_function "$SEARCH"
+    exit 0
+# list all functions
+elif ! test -z "$LIST"; then
+    list_functions
+    exit 0
+# check if function is implemented
+elif ! declare -F "$FUNCTION" &>/dev/null; then
+    cake_log_message error "Given function \"$FUNCTION\" not found, searching for similar functions (use -s \"function\" to search)"
+    search_function "$FUNCTION"
+    exit 1
+# run function
+else
+    CAKE_ARGS="$INVENTORY $CHECK $LIMIT $TAGS $VERBOSE"
+    execute
+fi

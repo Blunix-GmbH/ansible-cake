@@ -98,6 +98,7 @@ CHECK="--check"
 UNCHANGED="False"
 LIMIT=""
 FUNCTION=""
+GHOST=""
 INVENTORY=""
 SEARCH=""
 LIST=""
@@ -138,6 +139,10 @@ while [[ $# -gt 0 ]]; do
             ;;
         -lf|--list-functions)
             LIST="True"
+            shift
+            ;;
+        -g|--ghost)
+            GHOST="True"
             shift
             ;;
         -v|--verbose)
@@ -184,6 +189,17 @@ while [[ $# -gt 0 ]]; do
             cake_roles $original_args
             exit $?
             ;;
+        terraform)
+            cake_terraform $original_args
+            shift; shift
+            exit $?
+            ;;
+        terraform-destroy)
+            TERRAFORM_DESTROY=true
+            cake_terraform $original_args
+            shift; shift
+            exit $?
+            ;;
         grep)
             cake_grep $original_args
             exit $?
@@ -218,13 +234,23 @@ FUNCTION="$(sed 's/[ -.]/_/g' <<< ${FUNCTION_RAW})"
 
 # check inventory
 if [[ -z "$INVENTORY_RAW" ]]; then
-    INVENTORY="-i inventory/hosts -i inventory/dynamic/passage-store/inventory.py -i inventory/vpn"
+    # Choose vpn by default
+    if [[ "$GHOST" == "True" ]]; then
+        INVENTORY="-i inventory/hosts -i /usr/local/src/inventory-passage-store/inventory.py -i inventory/vpn-ghost"
+    else
+        INVENTORY="-i inventory/hosts -i /usr/local/src/inventory-passage-store/inventory.py -i inventory/vpn"
+    fi
 else
+    # Check if cli specified flag (inventory file) exists
     if ! [[ -f "inventory/$INVENTORY_RAW" ]]; then
         cake_log_message error "Given inventory file \"inventory/$INVENTORY_RAW\" does not exist, aborting!"
         exit 1
     else
-        INVENTORY="-i inventory/hosts -i inventory/dynamic/passage-store/inventory.py -i inventory/$INVENTORY_RAW"
+        if [[ "$GHOST" == "True" ]]; then
+            INVENTORY="-i inventory/hosts -i /usr/local/src/inventory-passage-store/inventory.py -i inventory/${INVENTORY_RAW}-ghost"
+        else
+            INVENTORY="-i inventory/hosts -i /usr/local/src/inventory-passage-store/inventory.py -i inventory/$INVENTORY_RAW"
+        fi
     fi
 fi
 

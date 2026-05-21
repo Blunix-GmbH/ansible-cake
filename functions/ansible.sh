@@ -77,7 +77,7 @@ provisioning() {
 baseline_sudo() {           ansible-playbook plays/baseline/sudo.yml $CAKE_ARGS; }
 baseline_ssh() {            ansible-playbook plays/baseline/ssh.yml $CAKE_ARGS; }
 baseline_mailrelay() {      ansible-playbook plays/baseline/mailrelay.yml $CAKE_ARGS; }
-baseline_ntp() {            ansible-playbook plays/baseline/ntp.yml $CAKE_ARGS; }
+baseline_systemd_timesyncd() { ansible-playbook plays/baseline/systemd-timesyncd.yml $CAKE_ARGS; }
 baseline_atop() {           ansible-playbook plays/baseline/atop.yml $CAKE_ARGS; }
 baseline_letsencrypt() {    ANSIBLE_DISPLAY_OK_HOSTS=True ansible-playbook plays/baseline/letsencrypt.yml $CAKE_ARGS; }
 baseline_wireguard_mesh() { ansible-playbook plays/baseline/wireguard-mesh.yml $INVENTORY $CHECK $VERBOSE; }

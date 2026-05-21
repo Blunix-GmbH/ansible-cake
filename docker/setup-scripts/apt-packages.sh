@@ -59,6 +59,7 @@ apt-get -y install \
     haveged \
     iputils-ping \
     ipcalc \
+    jq \
     locate \
     lsof \
     man \
